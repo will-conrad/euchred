@@ -38,7 +38,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .dot.d3{right:44vw;bottom:22vh;width:5vmin;height:5vmin;background:var(--acc);opacity:.85;transform:translate(calc(var(--mx,0)*28px),calc(var(--my,0)*28px))}
 .dot.d4{right:22vw;bottom:30vh;width:7vmin;height:7vmin;background:var(--blu);transform:translate(calc(var(--mx,0)*-34px),calc(var(--my,0)*34px))}
 .dot.d5{right:38vw;top:30vh;width:4vmin;height:4vmin;background:var(--yel);transform:translate(calc(var(--mx,0)*50px),calc(var(--my,0)*-30px))}
-.built{position:fixed;left:7vw;bottom:3vh;font:600 13px/1 'Bricolage';color:var(--ink);display:flex;align-items:center;gap:8px}.built svg{display:block}.built i{width:16px;height:16px;border-radius:50%;background:var(--acc);display:block;position:relative}.built i::after{content:'';position:absolute;inset:4px;background:var(--paper);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.built{position:static;margin-top:22px;font:600 13px/1 'Bricolage';color:var(--ink);display:flex;align-items:center;gap:8px}.built svg{display:block}.built i{width:16px;height:16px;border-radius:50%;background:var(--acc);display:block;position:relative}.built i::after{content:'';position:absolute;inset:4px;background:var(--paper);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 .dot.d6{right:6vw;top:10vh;width:6vmin;height:6vmin;background:var(--pink);transform:translate(calc(var(--mx,0)*-20px),calc(var(--my,0)*40px))}
 .menu{position:relative;z-index:1;max-width:620px;height:100%;overflow-y:auto;overflow-x:hidden;padding:3vh 5vw 3vh 7vw;scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#1b1b1f33 transparent}
 .wd{display:inline-block;transform:rotate(9deg) translate(2px,4px);transform-origin:50% 80%;color:var(--acc)}
@@ -66,7 +66,7 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 .drawer>.inner{overflow:hidden;min-height:0}.drawer .lab:first-child{margin-top:14px}
 .invite{display:grid;gap:10px;margin:12px 0 18px}.menu .code{font:700 48px/1 "Bricolage";letter-spacing:.14em;margin:14px 0 8px}.seats{margin:8px 0 18px}.seatrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.seatrow b{font-weight:600}.fillrow{display:flex;justify-content:space-between;padding:9px 0 16px;font-size:14px;margin-bottom:18px}.fillrow b{cursor:pointer;border-bottom:1.5px solid var(--ink);font-weight:600}button:disabled{opacity:.4;cursor:default}
 /* table */
-#tbl{position:absolute;left:50%;top:44%;width:min(50vmin,400px);height:min(50vmin,400px);margin:calc(min(50vmin,400px)/-2) 0 0 calc(min(50vmin,400px)/-2);border-radius:50%;background:#EFECE2}
+#tbl{position:absolute;left:50%;top:var(--tcy,44%);width:var(--T,50vmin);height:var(--T,50vmin);margin:calc(var(--T,50vmin)/-2) 0 0 calc(var(--T,50vmin)/-2);border-radius:50%;background:#EFECE2}
 .kcap{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);font:600 12px/1 'Bricolage';color:var(--ink2);white-space:nowrap}
 .tr{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
 .tr.new{animation:toss .42s cubic-bezier(.22,1.1,.36,1)}
@@ -197,6 +197,16 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 #app.cmp #info{font-size:11px;right:8px;top:8px}
 #app.cmp .menubtn{left:8px!important;top:100px!important;padding:5px 10px;font-size:11px}#app.cmp .menubtn+.menubtn{top:130px!important;left:8px!important}
 #app.cmp .nm span:not(.dtag){display:none}#app.cmp .pile{left:calc(50% + 28px)}#app.cmp .nm{font-size:12px}
+html #app.port .seat{width:90px}html #app.port .pxav{width:46px;height:46px;font-size:19px;margin-bottom:4px}html #app.port .backs{margin-top:4px}html #app.port .backs i{width:13px;height:19px;margin-left:-5px}
+html #app.port #score{transform:none;left:68px;top:8px;gap:10px}html #app.port .trk{font-size:11px}html #app.port .trk svg{width:50px;height:50px;margin-top:1px}html #app.port .trk .big{font-size:11px}
+html #app.port .menubtn{left:8px!important;top:12px!important}html #app.port #info{right:8px;top:8px;max-width:112px;font-size:11px;line-height:1.35}html #app.port #info .tr0{width:34px;height:34px;font-size:20px;margin-bottom:2px}
+html #app.port #ctl{gap:6px;max-width:calc(100% - 140px)}html #app.port #msg{white-space:normal;max-width:calc(100% - 140px);text-align:center;font-size:13px}
+html #app.short .pxav{width:40px;height:40px;font-size:17px;margin-bottom:3px}html #app.short .backs{margin-top:3px}html #app.short .backs i{width:12px;height:17px;margin-left:-4px}html #app.short .seat{width:100px}
+html #app.short #info{font-size:10px;line-height:1.3;max-width:120px}html #app.short #info .tr0{display:none}
+html #app.port .trk svg{width:50px;height:50px}@media (max-width:359px){html #app.port .trk svg{width:44px;height:44px}}
+@media (max-height:620px){html #app.port .pxav{width:42px;height:42px;font-size:18px}html #app.port .backs i{height:17px}}@media (max-width:359px){html #app.port #info{max-width:98px;font-size:10px}}
+html #app.port:has(#ctl.fm) #msg{display:none}
+@media (max-width:900px){.orb{display:none}}.menu button:not(.pri):not(.lnk){background:var(--paper)}
 @media (max-width:640px){.row2{grid-template-columns:1fr 1fr}.row2 input{grid-column:1/2;grid-row:2}.row2 button:first-child{grid-column:1/3}.row2 button:last-child{grid-column:2/3;grid-row:2}.rules span{flex:1 1 auto;min-width:0}.orb{display:none}}
 
 .nm{white-space:nowrap}
@@ -248,18 +258,31 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
 const AW=()=>document.getElementById('app').clientWidth,AH=()=>document.getElementById('app').clientHeight;
 let _layK='',_lay=null;
 function LAY(){const W=AW(),H=AH(),key=W+'x'+H;if(_layK===key)return _lay;_layK=key;
-  const port=W<640&&H>W,short=H<520,cmp=W<640||short;
-  const ch=port?Math.max(84,Math.min(109,H*.16)):short?Math.max(70,Math.min(98,H*.21)):Math.max(110,Math.min(142,H*.2)),cw=ch*.718,k=ch/142,n=6,pad=10;
+  const port=W<640&&H>W,short=!port&&H<520,cmp=port||short||W<640;
+  const ch=port?(H<620?Math.max(80,H*.15):Math.max(84,Math.min(109,H*.16))):short?(H<340?60:Math.max(70,Math.min(98,H*.21))):Math.max(110,Math.min(142,H*.2)),cw=ch*.718,k=ch/142,n=6,pad=10;
   const R=240*k,ext=2*R*.2164+.14*ch,step=Math.min(cw*.765,(W-2*pad-cw-ext)/(n-1)),ov=cw-step,handW=cw+(n-1)*step+ext,handL=(W-handW)/2,hf=26+ch+24;
-  const sw=cmp?118:150,sh=112,gap=cmp?8:30,beside=handL>=sw+gap,seatW=cmp?100:140;
-  const me=beside?[Math.max(sw/2+2,handL-sw/2-gap),H-14-sh/2]:[sw/2+8,H-hf-sh/2-4];
-  const top=[W/2,port?Math.max(H*.2,W<360?146:158):short?58:H*.12];
-  const rctl=short&&beside&&(W-8-(handL+handW+12))>=120;let yac=port?Math.min(H*.45,H-hf-255):short?H*.5:H*.44,yc=short&&rctl?Math.min(yac,H-18-150-63):yac;yac=Math.min(yac,me[1]-sh/2-(beside?61:63));const xa=cmp?56:Math.max(sw/2+8,W*.08);
-  const seats=[me,[xa,yac],top,[W-xa,yc]].map(p=>[p[0]/W*100,p[1]/H*100]);
-  _lay={cmp,rctl,above:!beside,ch,cw,k,ov,hf,seats,sw,R,
-    vars:{'--ch':ch+'px','--cw':cw+'px','--k':k.toFixed(3),'--ov':ov.toFixed(1)+'px','--ctlMax':Math.max(180,W-2*(seatW+12))+'px','--ctlB':(rctl?18:hf+46)+'px','--msgB':(hf+12)+'px','--ctlL':rctl?(handL+handW+12)+'px':beside?'50%':(sw+16)+'px','--msgL':beside?'50%':(sw+16)+'px','--ctlR':(rctl||!beside)?'8px':'auto','--msgR':beside?'auto':'8px','--ctlX':(beside&&!rctl)?'translateX(-50%)':'none','--msgX':beside?'translateX(-50%)':'none'}};
+  const sw=cmp?118:150,sh=short?84:port&&H<620?94:cmp?100:112,gap=cmp?8:30,beside=handL>=sw+gap,seatW=cmp?90:140;
+  let me=beside?[Math.max(sw/2+2,handL-sw/2-gap),H-14-sh/2]:[sw/2+8,H-hf-sh/2-6];
+  let top,seatA,seatC,T=Math.min(Math.min(W,H)*.5,400),tcy=short?H*.45:H*.44,rctl=false,tb=0,ah=0;
+  if(port){
+    tb=W<360?82:76;ah=W<360?102:108;const handTop=H-hf,actTop=handTop-ah,dh=t=>.42*t+71,bs=14;
+    T=Math.max(110,Math.min(W*.62,400,((actTop-tb-sh-bs-8)-71)/.42));
+    const blockH=sh+bs+dh(T),y0=tb+Math.max(0,(actTop-tb-blockH)/2);
+    top=[W/2,y0+sh/2];tcy=y0+sh+bs+dh(T)/2;
+    const xa=seatW/2+6;seatA=[xa,tcy];seatC=[W-xa,tcy];
+    me=[sw/2+8,handTop-6-sh/2];
+  }else{
+    top=[W/2,short?6+sh/2:H*.12];
+    rctl=short&&beside&&(W-8-(handL+handW+12))>=120;
+    let yac=short?H*.5:H*.44,yc=rctl?Math.min(yac,H-18-150-sh/2-8):yac;yac=Math.min(yac,me[1]-sh/2-(sh/2+10));
+    const xa=cmp?56:Math.max(sw/2+8,W*.08);seatA=[xa,yac];seatC=[W-xa,yc];
+  }
+  const seats=[me,seatA,top,seatC].map(q=>[q[0]/W*100,q[1]/H*100]);
+  const ctlBottom=port?(H-(tb?0:0)-(hf+ah-6)):hf+46;
+  _lay={cmp,rctl,port,above:!beside,ch,cw,k,ov,hf,seats,sw,R,T,tcy,tb,
+    vars:{'--ch':ch+'px','--cw':cw+'px','--k':k.toFixed(3),'--ov':ov.toFixed(1)+'px','--T':T.toFixed(0)+'px','--tcy':tcy.toFixed(0)+'px','--ctlMax':Math.max(180,W-2*(seatW+12))+'px','--ctlB':(rctl?18:port?(hf+4):hf+46)+'px','--msgB':(port?(hf+4+84):hf+12)+'px','--ctlL':rctl?(handL+handW+12)+'px':beside?'50%':(sw+16)+'px','--msgL':beside?'50%':(sw+16)+'px','--ctlR':(rctl||!beside)?'8px':'auto','--msgR':beside?'auto':'8px','--ctlX':(beside&&!rctl)?'translateX(-50%)':'none','--msgX':beside?'translateX(-50%)':'none'}};
   return _lay}
-function applyLay(){const a=document.getElementById('app');if(!a)return;const L=LAY();a.classList.toggle('cmp',L.cmp);a.classList.toggle('above',L.above);a.classList.toggle('short',AH()<520);a.classList.toggle('rctl',!!L.rctl);for(const q in L.vars)a.style.setProperty(q,L.vars[q])}
+function applyLay(){const a=document.getElementById('app');if(!a)return;const L=LAY();a.classList.toggle('cmp',L.cmp);a.classList.toggle('above',L.above);a.classList.toggle('short',AH()<520&&!L.port);a.classList.toggle('port',!!L.port);a.classList.toggle('rctl',!!L.rctl);for(const q in L.vars)a.style.setProperty(q,L.vars[q])}
 const seatP=s=>LAY().seats[v(s)];
 let pileSeat={},holdKey=null,orderFly=null,trumpKey=null,flipKey=null,winSeat=-1,seenTrick=new Set(),dealKey=null,dealT=0,shakeKey=null,soundKey=null,turnFor=null;
 const lvl=s=>s%2===0?cfg.partner:cfg.opp;
@@ -330,7 +353,7 @@ function render(){const app=$('#app');app.classList.toggle('game',screen==='game
   // table + trick
   h+=`<div id="tbl">`;
   if(st.phase==='bid1'||st.phase==='bid2'){const up=st.upcard;const dk0=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,fk=dk0+st.phase,fa=flipKey!==fk;flipKey=fk;h+=`<div class="tr" style="left:50%;top:48%"><div class="kcap">${st.phase==='bid1'?'Turned up':'Barred'}</div><div class="fl"><div class="fi ${fa?(st.phase==='bid1'?'in':'out'):(st.phase==='bid1'?'':'out')}">${cardHTML(up,'sm')}<div class="bk"></div></div></div></div>`;}
-  else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);const[fx,fy]=geo(vi,p.seat),[wx,wy]=busy&&winSeat>=0?(()=>{const q=pilePos(winSeat%2),W=AW(),H=AH(),T=Math.min(Math.min(W,H)*.5,400);return [Math.round(q[0]-(W/2-T/2+TPOS[vi][0]/100*T)),Math.round(q[1]-(H*.44-T/2+TPOS[vi][1]/100*T))]})():[0,0],sw=busy&&winSeat>=0&&S.trick.length>=(S.sitOut>=0?3:4);h+=`<div class="tr ${nw?'new':''} ${sw?'sw':''} ${sw&&p.seat===winSeat?'win':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg;--fx:${fx}px;--fy:${fy}px;--wx:${wx}px;--wy:${wy}px">${cardHTML(p.card,'sm')}</div>`}}
+  else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);const[fx,fy]=geo(vi,p.seat),[wx,wy]=busy&&winSeat>=0?(()=>{const q=pilePos(winSeat%2),W=AW(),H=AH(),T=LAY().T;return [Math.round(q[0]-(W/2-T/2+TPOS[vi][0]/100*T)),Math.round(q[1]-(LAY().tcy-T/2+TPOS[vi][1]/100*T))]})():[0,0],sw=busy&&winSeat>=0&&S.trick.length>=(S.sitOut>=0?3:4);h+=`<div class="tr ${nw?'new':''} ${sw?'sw':''} ${sw&&p.seat===winSeat?'win':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg;--fx:${fx}px;--fy:${fy}px;--wx:${wx}px;--wy:${wy}px">${cardHTML(p.card,'sm')}</div>`}}
   h+=`</div>`;
   // seats
   const dk9=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,el9=dealKey===dk9?Date.now()-dealT:0,plan9=el9<DEALMS?dealPlan(st.dealer):null;
@@ -338,8 +361,8 @@ function render(){const app=$('#app');app.classList.toggle('game',screen==='game
     h+=`<div class="seat ${out?'out':''} ${busy&&winSeat===s?'won':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" >
      ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm" ${s!==MY&&!humans.has(s)?`data-tip="${lvl(s)} difficulty"`:''}>${nm(s)}${s!==MY?'':''}${st.dealer===s?'<span class="dtag">dealer</span>':''}${s===MY&&st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'<span class="dtag turnpill">your turn</span>':''}</div>${st.dealer===s?'<div class="pile" data-tip="Dealer: deals, and picks up the turned card if it\'s ordered up."><i></i><i></i><i></i></div>':''}
      <div class="pxav" data-i="${ini(s)}"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
-  for(const tm of [0,1]){const n=st.tricks[tm];if(n>0){const e=EDGE[pileVi(tm)],vi=pileVi(tm),T=Math.min(Math.min(AW(),AH())*.5,400);h+=`<div class="pile2 ${tm===MY%2?'us':'them'} ${vi%2?'side':''}" style="left:${(AW()/2-T/2+e[0]/100*T).toFixed(0)}px;top:${(AH()*.44-T/2+e[1]/100*T).toFixed(0)}px" data-tip="${tm===MY%2?'Our':'Their'} won tricks: ${n}">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}<b>${n}</b></div>`}}
-  if(orderFly){const el=Date.now()-orderFly.t;if(el<900){const W=AW(),H=AH(),T=Math.min(Math.min(W,H)*.5,400),sp=seatP(orderFly.seat),cy=H*.44-T/2+.48*T,dx=Math.round(sp[0]/100*W-W/2),dy=Math.round((orderFly.seat===MY?H-90:sp[1]/100*H)-cy);h+=`<div class="oflyw" style="left:50%;top:${cy.toFixed(0)}px"><div class="ofly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${el}ms">${cardHTML(orderFly.card,'sm')}</div></div>`;setTimeout(render,920-el)}else orderFly=null}
+  for(const tm of [0,1]){const n=st.tricks[tm];if(n>0){const e=EDGE[pileVi(tm)],vi=pileVi(tm),T=LAY().T;h+=`<div class="pile2 ${tm===MY%2?'us':'them'} ${vi%2?'side':''}" style="left:${(AW()/2-T/2+e[0]/100*T).toFixed(0)}px;top:${(LAY().tcy-T/2+e[1]/100*T).toFixed(0)}px" data-tip="${tm===MY%2?'Our':'Their'} won tricks: ${n}">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}<b>${n}</b></div>`}}
+  if(orderFly){const el=Date.now()-orderFly.t;if(el<900){const W=AW(),H=AH(),T=LAY().T,sp=seatP(orderFly.seat),cy=LAY().tcy-T/2+.48*T,dx=Math.round(sp[0]/100*W-W/2),dy=Math.round((orderFly.seat===MY?H-90:sp[1]/100*H)-cy);h+=`<div class="oflyw" style="left:50%;top:${cy.toFixed(0)}px"><div class="ofly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${el}ms">${cardHTML(orderFly.card,'sm')}</div></div>`;setTimeout(render,920-el)}else orderFly=null}
   {const dk1=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk1){dealKey=dk1;dealT=Date.now();pileSeat={};SFX.deal()}}
   if(dealT&&Date.now()-dealT<DEALMS){const el=Date.now()-dealT,W=AW(),H=AH(),dp=seatP(st.dealer),dxs=dp[0]/100*W,dys=st.dealer===MY?H-90:dp[1]/100*H;h+=`<div class="dflyw" style="left:${dxs.toFixed(0)}px;top:${dys.toFixed(0)}px">`;
     for(const c of dealPlan(st.dealer)){if(c.t+450<=el)continue;const tp=seatP(c.to),tx=Math.round((c.to===MY?W/2:tp[0]/100*W)-dxs),ty=Math.round((c.to===MY?H-70:tp[1]/100*H+34)-dys);h+=`<i style="--dx:${tx}px;--dy:${ty}px;--dr:${(c.t%5)*3-6}deg;animation-delay:${c.t-el}ms"></i>`}
@@ -375,11 +398,11 @@ function render(){const app=$('#app');app.classList.toggle('game',screen==='game
     if(r.team!==r.maker%2&&shakeKey!==k){shakeKey=k;app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),480)}}
   if(over&&soundKey!=='over'+st.scores){soundKey='over'+st.scores;SFX.over(st.scores[MY%2]>st.scores[1-MY%2])}
 }
-function geo(vi,seat){const W=AW(),H=AH(),T=Math.min(Math.min(W,H)*.5,400),cx=W/2-T/2+TPOS[vi][0]/100*T,cy=H*.44-T/2+TPOS[vi][1]/100*T,sp=seatP(seat),sx=sp[0]/100*W,sy=seat===MY?H-90:sp[1]/100*H;return [Math.round(sx-cx),Math.round(sy-cy)]}
+function geo(vi,seat){const W=AW(),H=AH(),T=LAY().T,cx=W/2-T/2+TPOS[vi][0]/100*T,cy=LAY().tcy-T/2+TPOS[vi][1]/100*T,sp=seatP(seat),sx=sp[0]/100*W,sy=seat===MY?H-90:sp[1]/100*H;return [Math.round(sx-cx),Math.round(sy-cy)]}
 const DEALMS=2600;
 const EDGE=[[50,116],[-16,50],[50,-16],[116,50]];
 function pileVi(team){const fs=pileSeat[team];const seat=fs===undefined?team:fs;return (v(seat)+2)%4}
-function pilePos(team){const W=AW(),H=AH(),T=Math.min(Math.min(W,H)*.5,400),e=EDGE[pileVi(team)];return [W/2-T/2+e[0]/100*T,H*.44-T/2+e[1]/100*T]}
+function pilePos(team){const W=AW(),H=AH(),T=LAY().T,e=EDGE[pileVi(team)];return [W/2-T/2+e[0]/100*T,LAY().tcy-T/2+e[1]/100*T]}
 function dealPlan(dealer){const out=[];let t=0;for(let r=0;r<2;r++)for(let q=1;q<=4;q++){const n=(q%2===1)===(r===0)?2:3,to=(dealer+q)%4;for(let j=0;j<n;j++){out.push({t,to});t+=50}t+=140}return out}
 function cardHTML(c,size='',cls='',tip='',sty=''){return `<div class="card ${'HD'.includes(c.s)?'r':''} ${size} ${cls}" style="${sty}" data-s="${c.s}" data-r="${c.r}" data-tip="${esc(tip)}"><b>${c.r}</b><i>${SYM[c.s]}</i><span>${SYM[c.s]}</span></div>`}
 function ctlHTML(on){if(!on)return'';const L=legalActions(st),b=[];
@@ -388,13 +411,13 @@ function ctlHTML(on){if(!on)return'';const L=legalActions(st),b=[];
     b.push(`<button onclick="act({t:'pass'})" data-tip="Let the next player decide.">Pass</button>`,`<button class="pri" onclick="act({t:'order',alone:aloneFlag})" data-tip="Make ${NAMES[st.upcard.s]} trump. The dealer picks up the ${cname(st.upcard)}.">Order up ${SYM[st.upcard.s]}</button>`,al)}
   else if(st.phase==='bid2'){if(L.some(a=>a.t==='pass'))b.push(`<button onclick="act({t:'pass'})">Pass</button>`);
     for(const s of SUITS)if(s!==st.upcard.s)b.push(`<button class="pri" onclick="act({t:'call',suit:'${s}',alone:aloneFlag})" aria-label="${NAMES[s]}">${SYM[s]}<span class="lbl"> ${NAMES[s]}</span></button>`);b.push(al)}
-  return b.length?`<div id="ctl">${b.join('')}</div>`:''}
+  return b.length?`<div id="ctl" class="${L.some(a=>a.t==='farmer')?'fm':''}">${b.join('')}</div>`:''}
 function getHint(){hint=chooseAction(st,'expert');hintFor=st;render()}
 function goMenu(){screen='menu';render()}
 function cancelLobby(){if(peer)peer.destroy();peer=conn=null;conns={};role='solo';MY=0;humans=new Set([0]);netMsg='';queue=[];st=screen==='lobby'?null:st;screen='menu';render()}
 function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" ${String(cfg[v])===String(k)?'selected':''}>${n}</option>`).join('');
   const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
-  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="dot d4"></div><div class="dot d5"></div><div class="dot d6"></div><div class="built"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D97757"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Built with Claude</div><div class="menu"><div class="mi"><h1>Euchre'<span class="wd">d</span></h1><p class="sub">Play alone or play with friends!</p>
+  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="dot d4"></div><div class="dot d5"></div><div class="dot d6"></div><div class="menu"><div class="mi"><h1>Euchre'<span class="wd">d</span></h1><p class="sub">Play alone or play with friends!</p>
   <div class="grp"><div class="gl">Solo</div>
   <button class="pri big" onclick="startGame(cfg.practice?'practice':'play')">Play with a computer partner</button>
   <label class="tgl" onclick="togglePractice(this)"><span>Practice mode<small>Tooltips and a coach explain every move</small></span><i class="sw ${cfg.practice?'on':''}"></i></label></div>
@@ -405,15 +428,15 @@ function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" 
   <div class="rules"><span>${cfg.target} points · stick the dealer ${cfg.stick?'on':'off'} · alone ${cfg.alone?'on':'off'}</span><button class="lnk" onclick="howTo()">How to play</button></div>
   <button class="setbtn ${setOpen?'open':''}" onclick="toggleSet(this)">Settings <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="drawer ${setOpen?'open':''}"><div class="inner"><div class="lab">Game</div><label>Opponent difficulty<select onchange="set('opp',this.value)">${opt('opp',LV)}</select></label>
-  <label>Partner (Com) difficulty<select onchange="set('partner',this.value)">${opt('partner',LV)}</select></label>
+  <label>Computer partner difficulty<select onchange="set('partner',this.value)">${opt('partner',LV)}</select></label>
   <label>Stick the dealer<select onchange="set('stick',this.value==='true')">${opt('stick',[[true,'On'],[false,'Off (redeal)']])}</select></label>
   <label>Allow going alone<select onchange="set('alone',this.value==='true')">${opt('alone',[[true,'On'],[false,'Off']])}</select></label>
   <label>Farmer's hand<select onchange="set('farmer',this.value)">${opt('farmer',[['swap','Swap with kitty'],['redeal','Redeal'],['off','Off']])}</select></label>
   <label>Play to<select onchange="set('target',+this.value)">${opt('target',[[5,'5'],[7,'7'],[10,'10']])}</select></label>
   <div class="lab">Help and sound</div><label>Tooltips &amp; coach<select onchange="set('tips',this.value==='true')">${opt('tips',[[true,'On'],[false,'Off']])}</select></label>
   <label>Sound effects<select onchange="set('sound',this.value==='true');SFX.click()">${opt('sound',[[true,'On'],[false,'Off']])}</select></label>
-  <label>Com speed<select onchange="set('speed',+this.value)">${opt('speed',[[1200,'Slow'],[700,'Normal'],[250,'Fast']])}</select></label>
-  </div></div></div></div>`}
+  <label>Computer speed<select onchange="set('speed',+this.value)">${opt('speed',[[1200,'Slow'],[700,'Normal'],[250,'Fast']])}</select></label>
+  </div></div><div class="built"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D97757"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Built with Claude</div></div></div>`}
 function togglePractice(l){cfg.practice=!cfg.practice;set('practice',cfg.practice);l.querySelector('.sw').classList.toggle('on',cfg.practice)}
 function howTo(){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="box how"><h2>How to play</h2><p>Four players, two teams. Each hand is five tricks. Follow the suit led if you can; highest card wins, but <b>trump</b> beats everything.</p><p>Bidding: after the deal, one card is turned up. Order it up to make its suit trump, or pass. If all pass, name any other suit.</p><p>The <b>jack of trump</b> is the highest card, then the other jack of the same colour. Make trump and take 3+ tricks for 1 point, all 5 for 2, or go alone for 4. Euchred makers give the other team 2.</p><button class="pri" onclick="this.closest('.ov').remove()">Got it</button></div>`;document.body.appendChild(o)}
 let setOpen=false;function toggleSet(b){setOpen=!setOpen;b.classList.toggle('open',setOpen);b.nextElementSibling.classList.toggle('open',setOpen)}
