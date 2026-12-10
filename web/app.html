@@ -152,6 +152,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media (max-width:640px){.card{width:64px;height:90px;font-size:19px}.card i{top:27px;font-size:12px}.card span{font-size:34px}#hand .card{margin:0 -16px}.seat{width:100px}.orb{display:none}#coach{left:16px;right:16px;max-width:none;bottom:60px}#msg{bottom:150px}#ctl{bottom:190px}#coach{display:none}#score{transform:scale(.72);transform-origin:0 0;left:8px;top:8px}#info{font-size:11px;right:8px;top:8px}.menubtn{top:10px!important;bottom:auto!important;left:140px!important;padding:6px 10px;font-size:11px}.menubtn+.menubtn{left:204px!important}.nm span:not(.dtag){display:none}.pile{left:calc(50% + 28px)}.nm{font-size:12px}}
 
+.nm{white-space:nowrap}
 </style></head><body><div id="app"></div><div id="tip"></div>
 <script>/*PEERJS*/</script>
 <script>
@@ -355,9 +356,9 @@ function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" 
 const CON='BDFGHKLMNPRSTVZ',VOW='AEIOU',BADC=['NAZI','KIKE','DAGO','HOHO'];
 const randCode=()=>{let c;do{const r=a=>a[Math.floor(Math.random()*a.length)];c=r(CON)+r(VOW)+r(CON)+r(VOW)}while(BADC.includes(c));return c};
 function lobbyHTML(){const host=role==='host',n=humans.size,link=host&&lobby.code&&location.protocol.startsWith('http')?`<div class="invite"><input type="text" readonly value="${inviteURL()}" onclick="this.select()" style="text-transform:none"><button onclick="copyInvite(this)">Copy invite link</button></div>`:'';
-  const rows=(host||lobby.seated)?`<div class="seats">${[0,1,2,3].map(k=>`<div class="seatrow"><span>${humans.has(k)?(names[k]||(k===MY?cleanName(cfg.name):'')||'Player '+(k+1)):nm(k)}</span><b>${humans.has(k)?(k===MY?'You':'Player'):(cfg.fill===false?'Open':'Bot')}</b></div>`).join('')}</div>`:'';
+  const rows=((host&&lobby.code)||lobby.seated)?`<div class="seats">${[0,1,2,3].map(k=>`<div class="seatrow"><span>${humans.has(k)?(names[k]||(k===MY?cleanName(cfg.name):'')||'Player '+(k+1)):nm(k)}</span><b>${humans.has(k)?(k===MY?'You':k===0?'Host':'Player'):(cfg.fill===false?'Open':'Bot')}</b></div>`).join('')}</div>`:'';
   const fill=cfg.fill!==false,go=host&&lobby.code?`<label class="fillrow"><span>Fill empty seats with bots</span><b onclick="cfg.fill=!(cfg.fill!==false);render()">${fill?'On':'Off'}</b></label><button class="pri" ${n<4&&!fill?'disabled':''} onclick="startGame('online')">${n===4?'Start game':n<4&&!fill?'Waiting for '+(4-n)+' more':'Start with '+n+' player'+(n>1?'s':'')+' and '+(4-n)+' bot'+(4-n===1?'':'s')}</button> `:'';
-  return `<div class="orb"></div><div class="menu"><h1>${lobby.guest?'Joining':'Online game'}</h1>${host&&lobby.code?`<p class="sub">Share this code. 1 to 4 players can join.</p><div class="code">${lobby.code}</div>${link}`:''}${rows}<p class="sub">${lobby.status}</p>${go}<button onclick="cancelLobby()">Cancel</button></div>`}
+  return `<div class="orb"></div><div class="menu"><h1>${lobby.guest?'Joining':'Online game'}</h1>${host&&lobby.code?`<p class="sub">Share this code. 1 to 4 players can join.</p><div class="code">${lobby.code}</div>${link}`:''}${rows}<p class="sub">${lobby.status}</p>${go}<button onclick="cancelLobby()">Cancel</button></div>${netMsg?`<div class="ov"><div class="box"><h2>Connection</h2><p>${netMsg}</p><button class="pri" onclick="cancelLobby()">Back to menu</button></div></div>`:''}`}
 function inviteURL(){return location.origin+location.pathname+'?room='+lobby.code}
 function copyInvite(b){navigator.clipboard&&navigator.clipboard.writeText(inviteURL()).then(()=>{b.textContent='Copied'})}
 const bc=f=>Object.keys(conns).forEach(k=>{const c=conns[k];if(c&&c.open)c.send(f(+k))});
