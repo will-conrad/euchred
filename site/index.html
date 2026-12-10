@@ -30,18 +30,16 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .tap{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;border:1.5px solid var(--acc);pointer-events:none;animation:tap .7s var(--ease) forwards;z-index:50}
 @keyframes tap{to{transform:scale(5);opacity:0}}
 .orb::after{content:"";position:absolute;inset:-9vmin;border-radius:50%;border:1px solid #1b1b1f40}
-.poster{position:fixed;right:0;top:0;width:min(58vw,900px);height:100vh;pointer-events:none;overflow:hidden}
-.poster .p{position:absolute;will-change:transform;transition:transform .6s var(--ease)}
-.poster .teal{left:6%;top:7%;width:46%;height:86%;background:var(--blu);transform:translate(calc(var(--mx,0)*-10px),0)}
-.poster .rose{left:52%;top:7%;width:32%;height:86%;background:var(--pink);transform:translate(calc(var(--mx,0)*-10px),0)}
-.poster .e{border-radius:50%;mix-blend-mode:multiply}
-.poster .e1{left:36%;top:11%;width:24%;height:22%;background:var(--mar);transform:translate(calc(var(--mx,0)*18px),calc(var(--my,0)*14px))}
-.poster .e2{left:12%;top:28%;width:42%;height:38%;background:var(--moss);transform:translate(calc(var(--mx,0)*30px),calc(var(--my,0)*24px))}
-.poster .e3{left:30%;top:50%;width:46%;height:38%;background:var(--yel);transform:translate(calc(var(--mx,0)*-22px),calc(var(--my,0)*-18px))}
-.poster .e4{left:30%;top:50%;width:46%;height:38%;background:var(--acc);clip-path:ellipse(23% 50% at 0% 50%);transform:translate(calc(var(--mx,0)*-22px),calc(var(--my,0)*-18px));mix-blend-mode:normal;opacity:.0}
+.orb{position:fixed;right:-8vmin;top:50%;width:58vmin;height:58vmin;margin-top:-29vmin;border-radius:50%;background:var(--acc);pointer-events:none;will-change:transform;transform:translate(calc(var(--mx,0)*-22px),calc(var(--my,0)*-22px));transition:transform .5s var(--ease)}
+.orb::after{content:"";position:absolute;inset:-9vmin;border-radius:50%;border:1px solid #1b1b1f40}
+.dot{position:fixed;border-radius:50%;pointer-events:none;will-change:transform;transition:transform .6s var(--ease)}
+.dot.d1{right:30vw;top:14vh;width:11vmin;height:11vmin;border:1.5px solid var(--ink);transform:translate(calc(var(--mx,0)*40px),calc(var(--my,0)*40px))}
+.dot.d2{right:12vw;bottom:12vh;width:3vmin;height:3vmin;background:var(--ink);transform:translate(calc(var(--mx,0)*-56px),calc(var(--my,0)*-56px))}
+.dot.d3{right:44vw;bottom:22vh;width:5vmin;height:5vmin;background:var(--acc);opacity:.85;transform:translate(calc(var(--mx,0)*28px),calc(var(--my,0)*28px))}
+.dot.d4{right:22vw;bottom:30vh;width:7vmin;height:7vmin;background:var(--blu);transform:translate(calc(var(--mx,0)*-34px),calc(var(--my,0)*34px))}
+.dot.d5{right:38vw;top:30vh;width:4vmin;height:4vmin;background:var(--yel);transform:translate(calc(var(--mx,0)*50px),calc(var(--my,0)*-30px))}
 .built{position:fixed;left:7vw;bottom:3vh;font:600 13px/1 'Bricolage';color:var(--ink2);display:flex;align-items:center;gap:8px}.built i{width:16px;height:16px;border-radius:50%;background:var(--acc);display:block;position:relative}.built i::after{content:'';position:absolute;inset:4px;background:var(--paper);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
-.poster .cap{left:6%;top:94.5%;font:700 clamp(14px,1.6vw,22px)/1 'Bricolage';letter-spacing:.14em;color:var(--ink)}
-@media (max-width:900px){.poster{width:100vw;opacity:.35}}
+.dot.d6{right:6vw;top:10vh;width:6vmin;height:6vmin;background:var(--pink);transform:translate(calc(var(--mx,0)*-20px),calc(var(--my,0)*40px))}
 .menu{position:relative;z-index:1;max-width:620px;height:100%;overflow-y:auto;overflow-x:hidden;padding:3vh 5vw 3vh 7vw;scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#1b1b1f33 transparent}
 .wd{display:inline-block;transform:rotate(9deg) translate(2px,4px);transform-origin:50% 80%;color:var(--acc)}
 .menu h1::after{content:"";display:block;width:64px;height:8px;background:var(--yel);margin-top:10px;box-shadow:72px 0 0 var(--acc),144px 0 0 var(--blu)}
@@ -68,9 +66,7 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 .drawer>.inner{overflow:hidden;min-height:0}.drawer .lab:first-child{margin-top:14px}
 .invite{display:grid;gap:10px;margin:12px 0 18px}.menu .code{font:700 48px/1 "Bricolage";letter-spacing:.14em;margin:14px 0 8px}.seats{margin:8px 0 18px}.seatrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.seatrow b{font-weight:600}.fillrow{display:flex;justify-content:space-between;padding:9px 0 16px;font-size:14px;margin-bottom:18px}.fillrow b{cursor:pointer;border-bottom:1.5px solid var(--ink);font-weight:600}button:disabled{opacity:.4;cursor:default}
 /* table */
-#tbl{position:absolute;left:50%;top:44%;width:min(50vmin,400px);height:min(50vmin,400px);margin:calc(min(50vmin,400px)/-2) 0 0 calc(min(50vmin,400px)/-2);border-radius:50%;background:var(--cream)}
-#tbl::before{content:"";position:absolute;z-index:-1;right:-8%;top:-6%;width:30%;height:30%;border-radius:50%;background:var(--yel);mix-blend-mode:multiply}
-#tbl::after{content:"";position:absolute;z-index:-1;left:-13%;top:26%;width:26%;height:26%;border-radius:50%;background:var(--blu);mix-blend-mode:multiply}
+#tbl{position:absolute;left:50%;top:44%;width:min(50vmin,400px);height:min(50vmin,400px);margin:calc(min(50vmin,400px)/-2) 0 0 calc(min(50vmin,400px)/-2);border-radius:50%;background:#EFECE2}
 .kcap{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);font:600 12px/1 'Bricolage';color:var(--ink2);white-space:nowrap}
 .tr{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
 .tr.new{animation:toss .42s cubic-bezier(.22,1.1,.36,1)}
@@ -704,7 +700,7 @@ function goMenu(){screen='menu';render()}
 function cancelLobby(){if(peer)peer.destroy();peer=conn=null;conns={};role='solo';MY=0;humans=new Set([0]);netMsg='';queue=[];st=screen==='lobby'?null:st;screen='menu';render()}
 function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" ${String(cfg[v])===String(k)?'selected':''}>${n}</option>`).join('');
   const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
-  return `<div class="poster"><div class="p teal"></div><div class="p rose"></div><div class="p e e3"></div><div class="p e e2"></div><div class="p e e1"></div></div><div class="built"><i></i>Built with Claude</div><div class="menu"><div class="mi"><h1>Euchre'<span class="wd">d</span></h1><p class="sub">Play alone or play with friends!</p>
+  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="dot d4"></div><div class="dot d5"></div><div class="dot d6"></div><div class="built"><i></i>Built with Claude</div><div class="menu"><div class="mi"><h1>Euchre'<span class="wd">d</span></h1><p class="sub">Play alone or play with friends!</p>
   <div class="grp"><div class="gl">Solo</div>
   <button class="pri big" onclick="startGame(cfg.practice?'practice':'play')">Play with a Com partner</button>
   <label class="tgl" onclick="togglePractice(this)"><span>Practice mode<small>Tooltips and a coach explain every move</small></span><i class="sw ${cfg.practice?'on':''}"></i></label></div>
@@ -734,7 +730,7 @@ const randCode=()=>{let c;do{const r=a=>a[Math.floor(Math.random()*a.length)];c=
 function lobbyHTML(){const host=role==='host',n=humans.size,link=host&&lobby.code&&location.protocol.startsWith('http')?`<div class="invite"><input type="text" readonly value="${inviteURL()}" onclick="this.select()" style="text-transform:none"><button onclick="copyInvite(this)">Copy invite link</button></div>`:'';
   const rows=((host&&lobby.code)||lobby.seated)?`<div class="seats">${[0,1,2,3].map(k=>`<div class="seatrow"><span>${humans.has(k)?(names[k]||(k===MY?cleanName(cfg.name):'')||'Player '+(k+1)):nm(k)}</span><b>${humans.has(k)?(k===MY?'You':k===0?'Host':'Player'):(cfg.fill===false?'Open':'Bot')}</b></div>`).join('')}</div>`:'';
   const fill=cfg.fill!==false,go=host&&lobby.code?`<label class="fillrow"><span>Fill empty seats with bots</span><b onclick="cfg.fill=!(cfg.fill!==false);render()">${fill?'On':'Off'}</b></label><button class="pri" ${n<4&&!fill?'disabled':''} onclick="startGame('online')">${n===4?'Start game':n<4&&!fill?'Waiting for '+(4-n)+' more':'Start with '+n+' player'+(n>1?'s':'')+' and '+(4-n)+' bot'+(4-n===1?'':'s')}</button> `:'';
-  return `<div class="poster"><div class="p teal"></div><div class="p rose"></div><div class="p e e3"></div><div class="p e e2"></div><div class="p e e1"></div></div><div class="menu"><h1>${lobby.guest?'Joining':'Online game'}</h1>${host&&lobby.code?`<p class="sub">Share this code. 1 to 4 players can join.</p><div class="code">${lobby.code}</div>${link}`:''}${rows}<p class="sub">${lobby.status}</p>${go}<button onclick="cancelLobby()">Cancel</button></div>${netMsg?`<div class="ov"><div class="box"><h2>Connection</h2><p>${netMsg}</p><button class="pri" onclick="cancelLobby()">Back to menu</button></div></div>`:''}`}
+  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="dot d4"></div><div class="dot d5"></div><div class="dot d6"></div><div class="menu"><h1>${lobby.guest?'Joining':'Online game'}</h1>${host&&lobby.code?`<p class="sub">Share this code. 1 to 4 players can join.</p><div class="code">${lobby.code}</div>${link}`:''}${rows}<p class="sub">${lobby.status}</p>${go}<button onclick="cancelLobby()">Cancel</button></div>${netMsg?`<div class="ov"><div class="box"><h2>Connection</h2><p>${netMsg}</p><button class="pri" onclick="cancelLobby()">Back to menu</button></div></div>`:''}`}
 function inviteURL(){return location.origin+location.pathname+'?room='+lobby.code}
 function copyInvite(b){navigator.clipboard&&navigator.clipboard.writeText(inviteURL()).then(()=>{b.textContent='Copied'})}
 const bc=f=>Object.keys(conns).forEach(k=>{const c=conns[k];if(c&&c.open)c.send(f(+k))});
