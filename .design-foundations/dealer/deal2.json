@@ -1,0 +1,107 @@
+{
+  "seed": "euchred-table|2026-12-10|1|pin:chroma=balanced,family=playful-geometric,hue=33",
+  "project": "euchred-table",
+  "date": "2026-12-10",
+  "reroll": 1,
+  "candidates": 3,
+  "pins": {
+    "hue": 33,
+    "chroma": "balanced",
+    "family": "playful-geometric"
+  },
+  "baseHue": 245.44,
+  "goldenAngle": 137.50776405003785,
+  "constraintTier": 1,
+  "cellSpace": {
+    "families": 12,
+    "disciplines": 9,
+    "cells": 108,
+    "banned": 6,
+    "excluded": 3,
+    "available": 9
+  },
+  "hands": [
+    {
+      "index": 1,
+      "family": {
+        "id": "playful-geometric",
+        "name": "Playful Geometric"
+      },
+      "composition": {
+        "id": "poster-bleed",
+        "name": "Poster Bleed",
+        "variance": 8,
+        "scale": "one full-bleed image or letterform at viewport scale",
+        "density": "minimal copy pinned to edges and corners",
+        "symmetry": "edge-anchored, center deliberately vacant or occupied by the bleed",
+        "hierarchy": "the bleed is the message; text is caption-rank",
+        "ground": "the bleed IS the ground",
+        "dominantElement": "the full-bleed image/letterform"
+      },
+      "hue": {
+        "deg": 33,
+        "name": "orange",
+        "paletteCommand": "node scripts/palette.mjs --seed 33 --chroma balanced --harmony mono"
+      },
+      "signature": {
+        "id": "single-diagonal",
+        "text": "Exactly one diagonal element per view, always at the same angle"
+      }
+    },
+    {
+      "index": 2,
+      "family": {
+        "id": "playful-geometric",
+        "name": "Playful Geometric"
+      },
+      "composition": {
+        "id": "ledger-grid",
+        "name": "Ledger Grid",
+        "variance": 2,
+        "scale": "uniform small type, few size jumps",
+        "density": "high and even — tabular rows and columns",
+        "symmetry": "columnar, ruled",
+        "hierarchy": "flat with rank cues (position, weight), not size",
+        "ground": "ruled paper — hairlines structure everything",
+        "dominantElement": "the table/ruling system itself"
+      },
+      "hue": {
+        "deg": 33,
+        "name": "orange",
+        "paletteCommand": "node scripts/palette.mjs --seed 33 --chroma balanced --harmony mono"
+      },
+      "signature": {
+        "id": "duotone-images",
+        "text": "All imagery is a strict duotone built from the two palette anchors"
+      }
+    },
+    {
+      "index": 3,
+      "family": {
+        "id": "playful-geometric",
+        "name": "Playful Geometric"
+      },
+      "composition": {
+        "id": "frieze-bands",
+        "name": "Frieze Bands",
+        "variance": 4,
+        "scale": "band-sized — each band sets its own scale",
+        "density": "alternating: packed band, breathing band",
+        "symmetry": "horizontal banding, full-width",
+        "hierarchy": "band order + band height carry importance",
+        "ground": "each band is its own ground; edges are hard",
+        "dominantElement": "the rhythm of varied band heights"
+      },
+      "hue": {
+        "deg": 33,
+        "name": "orange",
+        "paletteCommand": "node scripts/palette.mjs --seed 33 --chroma balanced --harmony mono"
+      },
+      "signature": {
+        "id": "hard-offset-shadow",
+        "text": "All interactive elements share one hard offset shadow that shifts on press"
+      }
+    }
+  ],
+  "contract": "The model justifies and executes this dealt hand — it does not re-choose. Rejected hand: re-deal with --reroll N+1; both deals stay recorded in used-dna.json. Pinned axes are user law — dealt around, never re-chosen."
+}

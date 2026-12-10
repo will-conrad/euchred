@@ -1,0 +1,17 @@
+PASS  15.75:1  (min 4.5)  ink on paper — body text on page
+PASS   5.89:1  (min 4.5)  ink2 on paper — secondary text on page (was --ink2 #6B6B73)
+PASS   4.84:1  (min 4.5)  ink2old on paper — OLD --ink2 on paper (reference only)
+PASS  17.17:1  (min 4.5)  ink on card — black pips / indices on card face
+PASS   4.89:1  (min 4.5)  acc on card — red pips / indices on card face (index text, 29px bold = large)
+PASS   6.61:1  (min 4.5)  accInk on card — red small text on card (bower label, 11px)
+PASS   4.89:1  (min 4.5)  card on acc — white label on primary button
+PASS  17.17:1  (min 4.5)  card on ink — white text on ink (tooltip, dtag)
+PASS   7.96:1  (min 4.5)  ink on yel — ink on mustard (turn pill, trump medallion)
+PASS   4.57:1  (min 4.5)  paper on felt — paper caption on felt (kitty caption, trick count on felt)
+PASS   3.49:1  (min 3)  cream on felt — cream on felt: LARGE/decorative only (rim stitching, ≥19px bold)
+PASS   7.31:1  (min 4.5)  paper on feltDeep — paper text on deep felt
+PASS   4.98:1  (min 3)  card on felt — card edge vs felt (non-text, 3:1)
+PASS  15.75:1  (min 3)  feltRim on paper — table rim vs page (non-text)
+PASS   4.49:1  (min 3)  acc on paper — us-team avatar fill vs page (non-text)
+PASS  15.75:1  (min 3)  ink on paper — them-team avatar fill vs page (non-text)
+PASS   7.96:1  (min 3)  yel on ink — turn ring (mustard) vs ink avatar (non-text)
