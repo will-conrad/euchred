@@ -119,6 +119,7 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 #hand .card:hover,#hand .card.held{--y:-30px;--sc:1.16;z-index:6;box-shadow:0 22px 26px -12px #1b1b1f99}
 #hand .card:hover:not(.held){animation:jig .55s ease-out}
 @keyframes jig{0%{rotate:-5deg}30%{rotate:4deg}60%{rotate:-2deg}100%{rotate:0deg}}
+@media (max-width:360px){#app.cmp:not(.short) #ctl button,#app.cmp:not(.short) #ctl button.pri{min-height:34px;padding:6px 9px;font-size:12.5px}}
 #hand .card:active{--sc:1.08}
 #hand .card.dim{filter:brightness(.8) saturate(.55);box-shadow:none}
 #hand .card.hint{outline:2.5px solid var(--acc);outline-offset:3px}
@@ -213,6 +214,20 @@ html #app.port .pile{top:40px}html #app.port .upk{top:56px}html #app.short .pile
 html #app.port .seat[data-v="0"]{width:56px}html #app.port .seat[data-v="0"] .nm{display:none}html #app.port .seat[data-v="0"] .pile{left:calc(50% + 14px);top:24px}
 #app.game::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 50% var(--tcy,44%),transparent 0 calc(var(--T,50vmin)*.66),#1B1B1F1c calc(var(--T,50vmin)*.66) calc(var(--T,50vmin)*.66 + 1.5px),transparent calc(var(--T,50vmin)*.66 + 1.5px) calc(var(--T,50vmin)*.82),#D9442A26 calc(var(--T,50vmin)*.82) calc(var(--T,50vmin)*.82 + 1.5px),transparent calc(var(--T,50vmin)*.82 + 1.5px)),radial-gradient(circle at 100% 100%,#E8A33A33 0 22vmin,transparent calc(22vmin + 1px)),radial-gradient(circle at 0 100%,#1E7C7A26 0 16vmin,transparent calc(16vmin + 1px)),radial-gradient(circle at 100% 0,#EBBFB240 0 20vmin,transparent calc(20vmin + 1px)),radial-gradient(circle at 14% 36%,#D9442A22 0 3.2vmin,transparent calc(3.2vmin + 1px)),radial-gradient(circle at 88% 58%,#1B1B1F18 0 2.2vmin,transparent calc(2.2vmin + 1px)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cg font-family='Georgia,serif' font-size='20' fill='%231B1B1F' fill-opacity='.055' text-anchor='middle'%3E%3Ctext x='22' y='30'%3E%E2%99%A0%3C/text%3E%3Ctext x='66' y='30' fill='%23D9442A' fill-opacity='.09'%3E%E2%99%A5%3C/text%3E%3Ctext x='22' y='74' fill='%23D9442A' fill-opacity='.09'%3E%E2%99%A6%3C/text%3E%3Ctext x='66' y='74'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E");}
 #app.game>*{z-index:1}#app.game>#tbl{z-index:0}
+
+/* UX pass: focus, big targets, one highlight, instant feedback, round-end peak */
+#app.playing .seat:not(.turn):not(.won){opacity:.55;transition:opacity .25s}#app.playing #info{opacity:.6}
+#ctl button{min-height:44px;padding:10px 20px;font-size:15px}#ctl button.pri{min-height:48px;padding:11px 26px;font-size:16px}
+#ctl label.alone{opacity:.75;font-size:12px}
+@media (max-height:700px){#app:not(.cmp) #ctl button,#app:not(.cmp) #ctl button.pri{min-height:36px;padding:7px 16px;font-size:14px}}
+#app.cmp #ctl button,#app.cmp #ctl button.pri{min-height:44px;padding:9px 14px;font-size:14px}#app.cmp.short #ctl button,#app.cmp.short #ctl button.pri,#app.rctl #ctl button,#app.rctl #ctl button.pri{min-height:30px;padding:5px 10px;font-size:12px}
+#hand .card:active{translate:0 -10px;transition:translate .05s}
+@keyframes dots{0%{content:"."}33%{content:".."}66%{content:"..."}}
+.seat.turn:not([data-v="0"]) .nm::after{content:"...";letter-spacing:1px;animation:blink 1s steps(3) infinite}
+@keyframes blink{50%{opacity:.25}}
+.ov .box h2{animation:pop .5s var(--ease)}@keyframes pop{0%{transform:scale(.7) rotate(-3deg);opacity:0}60%{transform:scale(1.08) rotate(1deg)}100%{transform:none;opacity:1}}
+.ov .box{box-shadow:0 2px 0 var(--ink),0 14px 30px -12px #1b1b1f40}
+#tbl{box-shadow:inset 0 0 0 2px #1b1b1f14,0 3px 0 #1b1b1f1a}
 @media (max-width:900px){.orb{display:none}}.menu button:not(.pri):not(.lnk){background:var(--paper)}
 @media (max-width:640px){.row2{grid-template-columns:1fr 1fr}.row2 input{grid-column:1/2;grid-row:2}.row2 button:first-child{grid-column:1/3}.row2 button:last-child{grid-column:2/3;grid-row:2}.rules span{flex:1 1 auto;min-width:0}.orb{display:none}}
 
@@ -349,7 +364,7 @@ function strength(){if(!cfg.tips||st.turn!==MY)return'';const h=st.hands[MY];
   if(st.phase==='discard')return'Discard your weakest card — ideally a lone off-suit card to create a void, and never your trump.';
   if(st.phase==='play')return st.trick.length?'Follow suit if you can. Win cheaply; let partner keep a winning trick.':'You lead. Makers: lead high trump, then aces. Defenders: lead off-suit aces.';return''}
 
-function render(){const app=$('#app');app.classList.toggle('game',screen==='game');if(screen==='game')applyLay();
+function render(){const app=$('#app');app.classList.toggle('game',screen==='game');app.classList.toggle('playing',screen==='game'&&!!st&&st.phase==='play');if(screen==='game')applyLay();
   if(screen==='menu'){app.innerHTML=menuHTML();menuFx();return}
   if(screen==='lobby')return app.innerHTML=lobbyHTML();
   const S=disp||st,sc=(pending||st).scores,me=0;
@@ -397,7 +412,7 @@ function render(){const app=$('#app');app.classList.toggle('game',screen==='game
   h+=ctlHTML(humanActs);
   h+=`<button class="menubtn" onclick="goMenu()">Menu</button><button class="menubtn" style="left:92px" onclick="toggleSound()">${cfg.sound===false?'Sound off':'Sound on'}</button>`;
   if(pending){const r=pending.lastResult,mt=r.maker%2,w=r.team;
-    h+=`<div class="ov"><div class="box"><h2>${w===u?'We take it!':'They take it'}</h2><p>${TN(mt)} made it with <b>${nm(r.maker)}</b>${r.alone?' (alone)':''}: ${r.makerTricks} tricks.<br>${w!==mt?'<b>Euchred.</b> ':''}<b>${TN(w)} +${r.points}</b></p><p>Score — Us ${pending.scores[u]} · Them ${pending.scores[t]}</p><button class="pri" onclick="cont()">Continue</button></div></div>`}
+    h+=`<div class="ov"><div class="box"><h2>${w!==mt?(w===u?'Euchred them!':'We got euchred'):r.points>=4?(w===u?'March!':'They march'):w===u?'We take it!':'They take it'}</h2><p>${TN(mt)} made it with <b>${nm(r.maker)}</b>${r.alone?' (alone)':''}: ${r.makerTricks} tricks.<br>${w!==mt?'<b>Euchred.</b> ':''}<b>${TN(w)} +${r.points}</b></p><p>Score — Us ${pending.scores[u]} · Them ${pending.scores[t]}</p><button class="pri" onclick="cont()">Continue</button></div></div>`}
   if(over){const win=st.scores[u]>st.scores[t];h+=`<div class="ov"><div class="box"><h2>${win?'You win!':'They win'}</h2><p>Final: Us ${st.scores[u]} · Them ${st.scores[t]}</p>${role==='guest'?'<p>Waiting for the host to start another game…</p>':'<button class="pri" onclick="startGame(cfg.mode)">Play again</button>'} <button onclick="goMenu()">Menu</button></div></div>`}
   if(netMsg)h+=`<div class="ov"><div class="box"><h2>Connection</h2><p>${netMsg}</p><button class="pri" onclick="cancelLobby()">Back to menu</button></div></div>`;
   $('#app').innerHTML=h;
@@ -416,9 +431,9 @@ function cardHTML(c,size='',cls='',tip='',sty=''){return `<div class="card ${'HD
 function ctlHTML(on){if(!on)return'';const L=legalActions(st),b=[];
   const al=st.opts.allowAlone?`<label class="alone" onclick="aloneFlag=!aloneFlag;this.querySelector('.sw').classList.toggle('on',aloneFlag)" data-tip="Going alone: your partner sits out. Win all 5 tricks for 4 points; 3–4 tricks still gets 1."><span>Go alone</span><i class="sw ${aloneFlag?'on':''}"></i></label>`:'';
   if(st.phase==='bid1'){if(L.some(a=>a.t==='farmer'))b.push(`<button class="pri" onclick="act({t:'farmer'})" data-tip="All 9s and 10s: ${cfg.farmer==='swap'?'keep your 2 best and swap 3 cards with the kitty':'throw in and redeal'}.">Farmer's hand!</button>`);
-    b.push(`<button onclick="act({t:'pass'})" data-tip="Let the next player decide.">Pass</button>`,`<button class="pri" onclick="act({t:'order',alone:aloneFlag})" data-tip="Make ${NAMES[st.upcard.s]} trump. The dealer picks up the ${cname(st.upcard)}.">Order up ${SYM[st.upcard.s]}</button>`,al)}
-  else if(st.phase==='bid2'){if(L.some(a=>a.t==='pass'))b.push(`<button onclick="act({t:'pass'})">Pass</button>`);
-    for(const s of SUITS)if(s!==st.upcard.s)b.push(`<button class="pri" onclick="act({t:'call',suit:'${s}',alone:aloneFlag})" aria-label="${NAMES[s]}">${SYM[s]}<span class="lbl"> ${NAMES[s]}</span></button>`);b.push(al)}
+    b.push(al,`<button onclick="act({t:'pass'})" data-tip="Let the next player decide.">Pass</button>`,`<button class="pri" onclick="act({t:'order',alone:aloneFlag})" data-tip="Make ${NAMES[st.upcard.s]} trump. The dealer picks up the ${cname(st.upcard)}.">Order up ${SYM[st.upcard.s]}</button>`)}
+  else if(st.phase==='bid2'){b.push(al);if(L.some(a=>a.t==='pass'))b.push(`<button onclick="act({t:'pass'})">Pass</button>`);
+    for(const s of SUITS)if(s!==st.upcard.s)b.push(`<button class="pri" onclick="act({t:'call',suit:'${s}',alone:aloneFlag})" aria-label="${NAMES[s]}">${SYM[s]}<span class="lbl"> ${NAMES[s]}</span></button>`)}
   return b.length?`<div id="ctl" class="${L.some(a=>a.t==='farmer')?'fm':''}">${b.join('')}</div>`:''}
 function getHint(){hint=chooseAction(st,'expert');hintFor=st;render()}
 function goMenu(){screen='menu';render()}
