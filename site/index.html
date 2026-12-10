@@ -36,6 +36,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 @keyframes tap{to{transform:scale(5);opacity:0}}
 .orb::after{content:"";position:absolute;inset:-9vmin;border-radius:50%;border:1px solid #1b1b1f40}
 .menu{position:relative;z-index:1;max-width:520px;height:100%;overflow-y:auto;overflow-x:hidden;padding:4vh 5vw 24px 6vw;scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#1b1b1f33 transparent}
+.wd{display:inline-block;transform:rotate(9deg) translate(2px,4px);transform-origin:50% 80%;color:var(--acc)}
 .menu h1{font:700 clamp(38px,6.5vw,54px)/1 "Bricolage";letter-spacing:-.035em;font-variation-settings:"opsz" 72;margin-bottom:6px}
 .menu p.sub{color:var(--ink2);margin-bottom:16px;font-size:14px;line-height:1.4}
 .modes{display:grid;gap:8px;margin-bottom:14px}.modes>button{text-align:center}
@@ -679,7 +680,7 @@ function goMenu(){screen='menu';render()}
 function cancelLobby(){if(peer)peer.destroy();peer=conn=null;conns={};role='solo';MY=0;humans=new Set([0]);netMsg='';queue=[];st=screen==='lobby'?null:st;screen='menu';render()}
 function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" ${String(cfg[v])===String(k)?'selected':''}>${n}</option>`).join('');
   const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
-  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="menu"><h1>Euchre'd</h1><p class="sub">Four seats, two teams, one very smug jack. Bring friends or borrow some bots.</p>
+  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="menu"><h1>Euchre'<span class="wd">d</span></h1><p class="sub">Four seats, two teams, one very smug jack. Bring friends or borrow some bots.</p>
   <div class="modes"><button class="pri" onclick="startGame('play')">Play with a Com partner</button>
   <div class="two"><button onclick="startGame('practice')">Tooltips mode</button><button onclick="hostOnline()">Host online</button></div>
   <input id="pname" type="text" class="nameIn" placeholder="Your name (for online games)" maxlength=12 value="${esc(cfg.name||'')}" oninput="set('name',cleanName(this.value))" autocomplete=off>
