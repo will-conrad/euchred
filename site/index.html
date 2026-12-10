@@ -138,7 +138,8 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 .turnpill{background:var(--yel)!important;color:var(--ink)!important}
 .seat[data-v="0"].turn .pxav{box-shadow:0 0 0 3px var(--paper),0 0 0 7px var(--yel)}
 .dtag{font:600 11px/1 'Bricolage';background:var(--ink);color:#fff;border-radius:99px;padding:3px 8px}
-.pile{position:absolute;left:calc(50% + 42px);top:36px;width:26px;height:36px}
+.seat{--S:70px}#app.cmp .seat{--S:56px}.pile{position:absolute;left:calc(50% + var(--S) - 13px);top:48px;width:26px;height:36px}.seat[data-v="3"] .pile{left:calc(50% - var(--S) - 13px)}
+.upk{position:absolute;left:calc(50% + var(--S));top:66px;transform:translate(-50%,-50%) rotate(-5deg);z-index:3}.seat[data-v="3"] .upk{left:calc(50% - var(--S));transform:translate(-50%,-50%) rotate(5deg)}
 .pile i{position:absolute;inset:0;border-radius:4px;background:var(--ink);border:1px solid var(--paper);box-shadow:0 2px 4px #1b1b1f40}
 .pile i:nth-child(1){transform:rotate(-14deg) translate(-3px,2px)}.pile i:nth-child(2){transform:rotate(9deg) translate(2px,0)}.pile i:nth-child(3){transform:rotate(-3deg) translate(0,-2px)}
 .pile i:nth-child(3)::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:1.5px solid #fff9}
@@ -197,7 +198,7 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 #app.cmp #score{transform:scale(.72);transform-origin:0 0;left:8px;top:8px}
 #app.cmp #info{font-size:11px;right:8px;top:8px}
 #app.cmp .menubtn{left:8px!important;top:100px!important;padding:5px 10px;font-size:11px}#app.cmp .menubtn+.menubtn{top:130px!important;left:8px!important}
-#app.cmp .nm span:not(.dtag){display:none}#app.cmp .pile{left:calc(50% + 28px)}#app.cmp .nm{font-size:12px}
+#app.cmp .nm span:not(.dtag){display:none}#app.cmp .nm{font-size:12px}
 html #app.port .seat{width:90px}html #app.port .pxav{width:46px;height:46px;font-size:19px;margin-bottom:4px}html #app.port .backs{margin-top:4px}html #app.port .backs i{width:13px;height:19px;margin-left:-5px}
 html #app.port #score{transform:none;left:68px;top:8px;gap:10px}html #app.port .trk{font-size:11px}html #app.port .trk svg{width:50px;height:50px;margin-top:1px}html #app.port .trk .big{font-size:11px}
 html #app.port .menubtn{left:8px!important;top:12px!important}html #app.port #info{right:8px;top:8px;max-width:112px;font-size:11px;line-height:1.35}html #app.port #info .tr0{width:34px;height:34px;font-size:20px;margin-bottom:2px}
@@ -207,6 +208,9 @@ html #app.short #info{font-size:10px;line-height:1.3;max-width:120px}html #app.s
 html #app.port .trk svg{width:50px;height:50px}@media (max-width:359px){html #app.port .trk svg{width:44px;height:44px}}
 @media (max-height:620px){html #app.port .pxav{width:42px;height:42px;font-size:18px}html #app.port .backs i{height:17px}}@media (max-width:359px){html #app.port #info{max-width:98px;font-size:10px}}
 html #app.port:has(#ctl.fm) #msg{display:none}
+#app.game{overflow:hidden}#app.cmp .turnpill{display:none}#app.cmp .nm{flex-wrap:wrap;justify-content:center;gap:2px 4px}
+html #app.port .pile{top:40px}html #app.port .upk{top:56px}html #app.short .pile{top:34px}html #app.short .upk{top:52px}
+html #app.port .seat[data-v="0"]{width:56px}html #app.port .seat[data-v="0"] .nm{display:none}html #app.port .seat[data-v="0"] .pile{left:calc(50% + 14px);top:24px}
 @media (max-width:900px){.orb{display:none}}.menu button:not(.pri):not(.lnk){background:var(--paper)}
 @media (max-width:640px){.row2{grid-template-columns:1fr 1fr}.row2 input{grid-column:1/2;grid-row:2}.row2 button:first-child{grid-column:1/3}.row2 button:last-child{grid-column:2/3;grid-row:2}.rules span{flex:1 1 auto;min-width:0}.orb{display:none}}
 
@@ -605,12 +609,12 @@ function LAY(){const W=AW(),H=AH(),key=W+'x'+H;if(_layK===key)return _lay;_layK=
   let me=beside?[Math.max(sw/2+2,handL-sw/2-gap),H-14-sh/2]:[sw/2+8,H-hf-sh/2-6];
   let top,seatA,seatC,T=Math.min(Math.min(W,H)*.5,400),tcy=short?H*.45:H*.44,rctl=false,tb=0,ah=0;
   if(port){
-    tb=W<360?82:76;ah=W<360?102:108;const handTop=H-hf,actTop=handTop-ah,dh=t=>.42*t+71,bs=14;
-    T=Math.max(110,Math.min(W*.62,400,((actTop-tb-sh-bs-8)-71)/.42));
+    tb=84;ah=122;const handTop=H-hf,actTop=handTop-ah,dh=t=>.42*t+71,bs=14;
+    T=Math.max(84,Math.min(W*.62,400,((actTop-tb-sh-bs-8)-71)/.42));
     const blockH=sh+bs+dh(T),y0=tb+Math.max(0,(actTop-tb-blockH)/2);
     top=[W/2,y0+sh/2];tcy=y0+sh+bs+dh(T)/2;
-    const xa=seatW/2+6;seatA=[xa,tcy];seatC=[W-xa,tcy];
-    me=[sw/2+8,handTop-6-sh/2];
+    const xa=seatW/2+12;seatA=[xa,tcy];seatC=[W-xa,tcy];
+    me=[34,handTop-8-30];
   }else{
     top=[W/2,short?6+sh/2:H*.12];
     rctl=short&&beside&&(W-8-(handL+handW+12))>=120;
@@ -620,7 +624,7 @@ function LAY(){const W=AW(),H=AH(),key=W+'x'+H;if(_layK===key)return _lay;_layK=
   const seats=[me,seatA,top,seatC].map(q=>[q[0]/W*100,q[1]/H*100]);
   const ctlBottom=port?(H-(tb?0:0)-(hf+ah-6)):hf+46;
   _lay={cmp,rctl,port,above:!beside,ch,cw,k,ov,hf,seats,sw,R,T,tcy,tb,
-    vars:{'--ch':ch+'px','--cw':cw+'px','--k':k.toFixed(3),'--ov':ov.toFixed(1)+'px','--T':T.toFixed(0)+'px','--tcy':tcy.toFixed(0)+'px','--ctlMax':Math.max(180,W-2*(seatW+12))+'px','--ctlB':(rctl?18:port?(hf+4):hf+46)+'px','--msgB':(port?(hf+4+84):hf+12)+'px','--ctlL':rctl?(handL+handW+12)+'px':beside?'50%':(sw+16)+'px','--msgL':beside?'50%':(sw+16)+'px','--ctlR':(rctl||!beside)?'8px':'auto','--msgR':beside?'auto':'8px','--ctlX':(beside&&!rctl)?'translateX(-50%)':'none','--msgX':beside?'translateX(-50%)':'none'}};
+    vars:{'--ch':ch+'px','--cw':cw+'px','--k':k.toFixed(3),'--ov':ov.toFixed(1)+'px','--T':T.toFixed(0)+'px','--tcy':tcy.toFixed(0)+'px','--ctlMax':(port?W-132:Math.max(180,W-2*(seatW+12)))+'px','--ctlB':(rctl?18:port?(hf+4):hf+46)+'px','--msgB':(port?(hf+4+84):hf+12)+'px','--ctlL':rctl?(handL+handW+12)+'px':(beside||port)?'50%':(sw+16)+'px','--msgL':(beside||port)?'50%':(sw+16)+'px','--ctlR':(rctl||(!beside&&!port))?'8px':'auto','--msgR':(beside||port)?'auto':'8px','--ctlX':((beside||port)&&!rctl)?'translateX(-50%)':'none','--msgX':(beside||port)?'translateX(-50%)':'none'}};
   return _lay}
 function applyLay(){const a=document.getElementById('app');if(!a)return;const L=LAY();a.classList.toggle('cmp',L.cmp);a.classList.toggle('above',L.above);a.classList.toggle('short',AH()<520&&!L.port);a.classList.toggle('port',!!L.port);a.classList.toggle('rctl',!!L.rctl);for(const q in L.vars)a.style.setProperty(q,L.vars[q])}
 const seatP=s=>LAY().seats[v(s)];
@@ -657,7 +661,7 @@ function cont(){if(role==='guest'){send({t:'cont'});return}doCont();if(role==='h
 function doCont(){st=pending;pending=null;if(st.phase==='gameOver'){over=true;render();return}toastMsg=nm(st.dealer)+' deals';loop()}
 
 function legalSet(){return st.turn===MY?legalActions(st):[]}
-function cardTip(c,legal){if(!cfg.tips||!st.trump&&st.phase!=='play'&&false)return'';const t=st.trump;let x='';
+function cardTip(c,legal){if(!cfg.tips||st.phase==='bid1'||st.phase==='bid2')return'';const t=st.trump;let x='';
   if(t){if(c.r==='J'&&c.s===t)x='<b>Right bower</b> — jack of trump, the highest card in the game.';
    else if(c.r==='J'&&c.s===SAME[t])x='<b>Left bower</b> — counts as '+NAMES[t]+' (trump), 2nd highest card.';
    else if(c.s===t)x='<b>Trump</b> — beats every non-trump card.';
@@ -691,15 +695,16 @@ function render(){const app=$('#app');app.classList.toggle('game',screen==='game
   else if(hintFor!==st){hint=hint&&hintFor===st?hint:null}
   let h='';
   // table + trick
-  h+=`<div id="tbl">`;
-  if(st.phase==='bid1'||st.phase==='bid2'){const up=st.upcard;const dk0=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,fk=dk0+st.phase,fa=flipKey!==fk;flipKey=fk;h+=`<div class="tr" style="left:50%;top:48%"><div class="kcap">${st.phase==='bid1'?'Turned up':'Barred'}</div><div class="fl"><div class="fi ${fa?(st.phase==='bid1'?'in':'out'):(st.phase==='bid1'?'':'out')}">${cardHTML(up,'sm')}<div class="bk"></div></div></div></div>`;}
+  let upHTML='';h+=`<div id="tbl">`;
+  if(st.phase==='bid1'||st.phase==='bid2'){const up=st.upcard;const dk0=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,fk=dk0+st.phase,fa=flipKey!==fk;flipKey=fk;upHTML=`<div class="fl"><div class="fi ${fa?(st.phase==='bid1'?'in':'out'):(st.phase==='bid1'?'':'out')}">${cardHTML(up,'sm')}<div class="bk"></div></div></div>`;
+    if(st.dealer===MY)h+=`<div class="tr" style="left:50%;top:48%"><div class="kcap">${st.phase==='bid1'?'Turned up':'Barred'}</div>${upHTML}</div>`}
   else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);const[fx,fy]=geo(vi,p.seat),[wx,wy]=busy&&winSeat>=0?(()=>{const q=pilePos(winSeat%2),W=AW(),H=AH(),T=LAY().T;return [Math.round(q[0]-(W/2-T/2+TPOS[vi][0]/100*T)),Math.round(q[1]-(LAY().tcy-T/2+TPOS[vi][1]/100*T))]})():[0,0],sw=busy&&winSeat>=0&&S.trick.length>=(S.sitOut>=0?3:4);h+=`<div class="tr ${nw?'new':''} ${sw?'sw':''} ${sw&&p.seat===winSeat?'win':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg;--fx:${fx}px;--fy:${fy}px;--wx:${wx}px;--wy:${wy}px">${cardHTML(p.card,'sm')}</div>`}}
   h+=`</div>`;
   // seats
   const dk9=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,el9=dealKey===dk9?Date.now()-dealT:0,plan9=el9<DEALMS?dealPlan(st.dealer):null;
   for(let s=0;s<4;s++){const out=S.sitOut===s,n0=S.hands[s].length,n=plan9?Math.min(n0,plan9.filter(c=>c.to===s&&c.t+420<=el9).length):n0;
     h+=`<div class="seat ${out?'out':''} ${busy&&winSeat===s?'won':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" >
-     ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm" ${s!==MY&&!humans.has(s)?`data-tip="${lvl(s)} difficulty"`:''}>${nm(s)}${s!==MY?'':''}${st.dealer===s?'<span class="dtag">dealer</span>':''}${s===MY&&st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'<span class="dtag turnpill">your turn</span>':''}</div>${st.dealer===s?'<div class="pile" data-tip="Dealer: deals, and picks up the turned card if it\'s ordered up."><i></i><i></i><i></i></div>':''}
+     ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm" ${s!==MY&&!humans.has(s)?`data-tip="${lvl(s)} difficulty"`:''}>${nm(s)}${s!==MY?'':''}${st.dealer===s?'<span class="dtag">dealer</span>':''}${s===MY&&st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'<span class="dtag turnpill">your turn</span>':''}</div>${st.dealer===s?'<div class="pile" data-tip="Dealer: deals, and picks up the turned card if it\'s ordered up."><i></i><i></i><i></i></div>':''}${st.dealer===s&&s!==MY&&upHTML?`<div class="upk" data-tip="${st.phase==='bid1'?'The turned-up card. If it is ordered up, the dealer takes it.':'This suit was turned down, so it cannot be named.'}">${upHTML}</div>`:''}
      <div class="pxav" data-i="${ini(s)}"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
   for(const tm of [0,1]){const n=st.tricks[tm];if(n>0){const e=EDGE[pileVi(tm)],vi=pileVi(tm),T=LAY().T;h+=`<div class="pile2 ${tm===MY%2?'us':'them'} ${vi%2?'side':''}" style="left:${(AW()/2-T/2+e[0]/100*T).toFixed(0)}px;top:${(LAY().tcy-T/2+e[1]/100*T).toFixed(0)}px" data-tip="${tm===MY%2?'Our':'Their'} won tricks: ${n}">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}<b>${n}</b></div>`}}
   if(orderFly){const el=Date.now()-orderFly.t;if(el<900){const W=AW(),H=AH(),T=LAY().T,sp=seatP(orderFly.seat),cy=LAY().tcy-T/2+.48*T,dx=Math.round(sp[0]/100*W-W/2),dy=Math.round((orderFly.seat===MY?H-90:sp[1]/100*H)-cy);h+=`<div class="oflyw" style="left:50%;top:${cy.toFixed(0)}px"><div class="ofly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${el}ms">${cardHTML(orderFly.card,'sm')}</div></div>`;setTimeout(render,920-el)}else orderFly=null}
@@ -723,7 +728,7 @@ function render(){const app=$('#app');app.classList.toggle('game',screen==='game
   h+=`<div id="info" class="hud"><div data-tip="Trump: the suit that beats all others this hand. Jacks of trump color are the bowers.">${st.trump?`<div class="tr0 ${'HD'.includes(st.trump)?'r':''} ${(()=>{const k=st.trump+st.dealer+st.scores;const f=trumpKey!==k;trumpKey=k;return f?'pop':''})()}">${SYM[st.trump]}</div><br>Trump: <b>${NAMES[st.trump]}</b>`:'Trump: <b>not chosen</b>'}</div>${st.phase==='bid1'?'<div>Turned up: <b>'+cname(st.upcard)+'</b></div>':st.phase==='bid2'?'<div>'+NAMES[st.upcard.s]+' is barred</div>':''}<div>Maker: ${mk}</div></div>`;
   const coach=strength();
   if(cfg.tips&&humanActs){h+=`<div id="coach" class="hud ${coachOpen?'open':''}"><button class="cbtn" onclick="toggleCoach()">Coach</button><div class="cbody"><b>Coach</b><br>${coach}${hint&&hintFor===st?'<br><br><b>Suggestion:</b> '+desc(hint):''}${cfg.mode!=='practice'&&!(hint&&hintFor===st)?'<br><br><button onclick="getHint()">Hint</button>':''}</div></div>`}
-  {const pr=humanActs&&st.phase==='discard'?`You picked up ${cname(st.upcard)}. Click a card to discard`:humanActs&&st.phase!=='play'?`Your turn to ${st.phase==='bid1'?'bid':'name trump'}`:'';
+  {const pr=humanActs&&st.phase==='discard'?`Discard one card`:humanActs&&st.phase!=='play'?(st.phase==='bid1'?`Order up ${cname(st.upcard)}?`:'Name trump?'):'';
    const m=[toastMsg,pr].filter(Boolean).join(' · ')||(!humanActs&&!pending&&!over?nm(st.turn)+' is thinking…':'');
    if(m||busy)h+=`<div id="msg">${m}</div>`}
   h+=ctlHTML(humanActs);
@@ -837,7 +842,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('but
 const tip=$('#tip');let lmx=0,lmy=0,tipEl=null,tipT=0,tipX=0,tipY=0,tipHide=0;const TOUCH=()=>matchMedia('(hover:none)').matches;
 function placeTip(){const w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth,m=10;let x=Math.max(m,Math.min(tipX-w/2,vw-w-m)),y=tipY-h-14,below=false;if(y<m){y=tipY+22;below=true}
   tip.style.left=x+'px';tip.style.top=y+'px';tip.classList.toggle('below',below);tip.style.setProperty('--ax',Math.max(16,Math.min(w-16,tipX-x))+'px')}
-function showTip(el,delay){const txt=el&&el.dataset.tip;if(!txt||!cfg.tips){hideTip();return}tipEl=el;clearTimeout(tipT);tipT=setTimeout(()=>{if(tipEl!==el||!document.contains(el))return;tip.innerHTML=txt;tip.style.display='block';placeTip();requestAnimationFrame(()=>tip.classList.add('on'))},delay)}
+function showTip(el,delay){const txt=el&&el.dataset.tip;if(!txt||!cfg.tips){hideTip();return}tipEl=el;clearTimeout(tipT);tipT=setTimeout(()=>{if(tipEl!==el||!document.contains(el))return;tip.innerHTML=txt;tip.style.display='block';placeTip();{const q=tip.getBoundingClientRect();for(const e2 of document.querySelectorAll('#ctl,.menubtn,#coach')){const r2=e2.getBoundingClientRect();if(r2.width&&q.left<r2.right&&q.right>r2.left&&q.top<r2.bottom&&q.bottom>r2.top){hideTip();return}}}requestAnimationFrame(()=>tip.classList.add('on'))},delay)}
 function hideTip(){tipEl=null;clearTimeout(tipT);clearTimeout(tipHide);tip.classList.remove('on');tip.style.display='none'}
 document.addEventListener('mouseover',e=>{if(TOUCH())return;lmx=e.clientX;lmy=e.clientY;const t=e.target.closest&&e.target.closest('[data-tip]');if(t===tipEl)return;hideTip();if(t){tipX=e.clientX;tipY=t.closest('#hand')?t.getBoundingClientRect().top:e.clientY;showTip(t,t.closest('#hand')?140:260)}});
 document.addEventListener('mousemove',e=>{lmx=e.clientX;lmy=e.clientY;if(TOUCH()||!tipEl)return;tipX=e.clientX;if(!tipEl.closest('#hand'))tipY=e.clientY;if(tip.style.display==='block')placeTip()});
@@ -878,7 +883,8 @@ function guard(){const co=document.getElementById('coach'),app=document.getEleme
     if(!coachOpen){co.style.left=co.style.top='0px';co.style.right=co.style.bottom='auto';const w=co.offsetWidth,h=co.offsetHeight,f=free(w,h);
       if(f)put(f[0],f[1],0);else{co.style.left='auto';co.style.top='auto';co.style.right='8px';co.style.bottom='8px'}}}
 }
-{const _r=render;render=function(){_r();guard();if(tipEl&&!document.contains(tipEl)){const n=!TOUCH()&&document.elementFromPoint(lmx,lmy),t=n&&n.closest&&n.closest('[data-tip]');if(t&&cfg.tips){tipEl=t;if(tip.style.display==='block'){tip.innerHTML=t.dataset.tip;placeTip()}else showTip(t,0)}else hideTip()}}}
+function stackMsg(){const a=document.getElementById('app'),m=a&&a.querySelector('#msg'),c=a&&a.querySelector('#ctl');if(!m||!c||!a.classList.contains('port'))return;m.style.bottom=(parseFloat(getComputedStyle(c).bottom)+c.offsetHeight+6)+'px'}
+{const _r=render;render=function(){_r();stackMsg();guard();if(tipEl&&!document.contains(tipEl)){const n=!TOUCH()&&document.elementFromPoint(lmx,lmy),t=n&&n.closest&&n.closest('[data-tip]');if(t&&cfg.tips){tipEl=t;if(tip.style.display==='block'){tip.innerHTML=t.dataset.tip;placeTip()}else showTip(t,0)}else hideTip()}}}
 let rzT=0;const onRz=()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(screen==='game')render()},120)};
 addEventListener('resize',onRz);addEventListener('orientationchange',onRz);if(window.visualViewport)visualViewport.addEventListener('resize',onRz);
 render();
