@@ -88,10 +88,10 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 @keyframes flin{from{transform:translateY(-30px) rotateY(180deg)}50%{transform:translateY(-22px) rotateY(90deg)}to{transform:none}}
 @keyframes flout{from{transform:rotateY(0)}50%{transform:translateY(-18px) rotateY(90deg)}to{transform:rotateY(180deg)}}
 /* cards */
-.card{width:84px;height:118px;border-radius:9px;background:#fff;border:1px solid #1b1b1f40;position:relative;font:700 24px/1 "Bricolage";color:var(--ink);box-shadow:0 6px 14px -6px #1b1b1f66;flex:none;user-select:none}
-.card b{position:absolute;left:8px;top:7px;font-weight:700}
-.card i{position:absolute;left:8px;top:34px;font:normal 16px/1 Georgia,serif}
-.card span{position:absolute;right:7px;bottom:4px;font:normal 46px/1 Georgia,serif}
+.card{width:102px;height:142px;border-radius:10px;background:#fff;border:1px solid #1b1b1f40;position:relative;font:700 29px/1 "Bricolage";color:var(--ink);box-shadow:0 6px 14px -6px #1b1b1f66;flex:none;user-select:none}
+.card b{position:absolute;left:10px;top:8px;font-weight:700}
+.card i{position:absolute;left:10px;top:41px;font:normal 20px/1 Georgia,serif}
+.card span{position:absolute;right:8px;bottom:5px;font:normal 58px/1 Georgia,serif}
 .card.r{color:var(--acc)}
 .card.sm{width:62px;height:88px;font-size:19px}.card.sm b{left:6px;top:5px}.card.sm i{left:6px;top:26px;font-size:12px}.card.sm span{font-size:34px;right:5px;bottom:3px}
 .card.bower::after{content:"bower";position:absolute;left:0;right:0;bottom:-18px;text-align:center;font:600 11px/1 "Bricolage";color:var(--ink2)}
@@ -119,6 +119,8 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .dealer{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--ink);font-size:0;display:inline-block}
 .backs{display:flex;justify-content:center;margin-top:6px}
 .backs i{width:16px;height:24px;border-radius:3px;background:var(--ink);margin-left:-6px;border:1px solid var(--paper);transform:rotate(calc((var(--k,0) - 2)*5deg)) translateY(calc(var(--k,0)%2*2px))}
+.turnpill{background:var(--acc)!important}
+.seat[data-v="0"].turn .pxav{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--acc)}
 .dtag{font:600 11px/1 'Bricolage';background:var(--ink);color:#fff;border-radius:99px;padding:3px 8px}
 .pile{position:absolute;left:calc(50% + 42px);top:36px;width:26px;height:36px}
 .pile i{position:absolute;inset:0;border-radius:4px;background:var(--ink);border:1px solid var(--paper);box-shadow:0 2px 4px #1b1b1f40}
@@ -128,6 +130,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 @keyframes fade{from{opacity:0}}
 /* hud */
 .hud{position:absolute;z-index:2}
+#app.game{inset:auto;left:calc(50% - min(50vw,620px));top:calc(50% - min(50vh,440px));width:min(100vw,1240px);height:min(100vh,880px)}
 #score{left:16px;top:14px;display:flex;gap:18px}
 .trk{text-align:center;font:600 14px/1 "Bricolage";color:var(--ink);cursor:default}
 .trk svg{display:block;margin:2px auto 0;overflow:visible}
@@ -139,9 +142,9 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .pair .p{font-size:8px;color:#1b1b1f2e}.pair .p.on{color:currentColor}
 #info{right:16px;top:14px;text-align:right;font-size:13px;line-height:1.6;color:var(--ink2)}
 #info b{color:var(--ink);font-weight:700}
-#info .tr0{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);font:normal 24px/1 Georgia,serif;margin-bottom:6px}
+#info .tr0{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;border:2px solid var(--ink);background:var(--card);font:normal 34px/1 Georgia,serif;margin-bottom:8px}
 #info .tr0.r{color:var(--acc)}
-#coach{right:16px;bottom:16px;max-width:300px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+#coach{right:16px;bottom:16px;max-width:300px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:14px;padding:16px 20px;font-size:13.5px;line-height:1.45}
 #coach>b:first-child{display:block;font:700 14px/1 "Bricolage";color:var(--ink);margin-bottom:6px}
 #coach button{margin-top:6px;padding:8px 14px;font-size:13px}
 #msg{position:absolute;left:50%;bottom:206px;transform:translateX(-50%);z-index:4;background:var(--card);border:1px solid var(--line);border-radius:var(--pill);padding:9px 18px;font-weight:600;white-space:nowrap;animation:fade .2s}
@@ -525,8 +528,6 @@ const SFX=(()=>{let ctx=null,mus=null,step=0;
   point:S(()=>seq([523,659,784,1047],.1,'square',.05,.08)),
   euchre:S(()=>{seq([392,330,262,196],.16,'sawtooth',.05,.12);noise(.35,.1,.1)}),
   over:S(w=>w?seq([523,523,523,659,784,1047],.14,'square',.06,.12):seq([392,349,330,262],.22,'triangle',.08,.2)),
-  music:on=>{if(on&&ok()&&!mus){mus=setInterval(()=>{if(!ok()||!cfg.music)return;const i=step++;tone(scale[(i*3+(i>>3))%8]*(i%16<8?1:.75),.18,'square',.016);if(i%2===0)tone([65,65,98,87][(i>>1)%4],.4,'triangle',.05)},230)}
-   else if(!on&&mus){clearInterval(mus);mus=null}},
   wake:()=>{const c=AC();if(c&&c.state==='suspended')c.resume()}}})();
 function toggleSound(){set('sound',cfg.sound===false);render()}
 const SYM={S:'♠',H:'♥',D:'♦',C:'♣'},NAMES={S:'Spades',H:'Hearts',D:'Diamonds',C:'Clubs'};
@@ -541,11 +542,12 @@ const nm=s=>s===MY?'You':humans.has(s)?(names[s]||'Player '+(s+1)):'BOT '+'DABC'
 const ini=s=>humans.has(s)&&s!==MY?(names[s]||'P')[0].toUpperCase():s===MY?'Y':'DABC'[s];
 const red=(s,seat)=>Object.assign({},s,{hands:s.hands.map((h,i)=>i===seat?h:h.map(()=>({s:'?',r:'?'}))),kitty:[],seed:0});
 const send=m=>{if(conn&&conn.open)conn.send(m)};
-const DEF={mode:'play',opp:'intermediate',partner:'intermediate',stick:true,alone:true,farmer:'swap',target:10,tips:true,speed:700,sound:true,music:false,name:''};
+const DEF={mode:'play',opp:'intermediate',partner:'intermediate',stick:true,alone:true,farmer:'swap',target:10,tips:true,speed:700,sound:true,name:''};
 let cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('euchreCfg')||'{}'));
 let st=null,disp=null,pending=null,busy=false,bub={},toastMsg='',hint=null,hintFor=null,aloneFlag=false,screen='menu',over=false;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
-const seatP=s=>(innerWidth<640?[[16,67],[16,45],[50,25],[84,45]]:[[9,82],[8,44],[50,12],[92,44]])[v(s)];
+const AW=()=>document.getElementById('app').clientWidth,AH=()=>document.getElementById('app').clientHeight;
+const seatP=s=>(AW()<640?[[16,67],[16,45],[50,25],[84,45]]:[[29,87],[8,44],[50,12],[92,44]])[v(s)];
 let pileSeat={},holdKey=null,orderFly=null,trumpKey=null,flipKey=null,winSeat=-1,seenTrick=new Set(),dealKey=null,dealT=0,shakeKey=null,soundKey=null,turnFor=null;
 const lvl=s=>s%2===0?cfg.partner:cfg.opp;
 const cname=c=>c.r+SYM[c.s];
@@ -605,7 +607,7 @@ function strength(){if(!cfg.tips||st.turn!==MY)return'';const h=st.hands[MY];
   if(st.phase==='discard')return'Discard your weakest card — ideally a lone off-suit card to create a void, and never your trump.';
   if(st.phase==='play')return st.trick.length?'Follow suit if you can. Win cheaply; let partner keep a winning trick.':'You lead. Makers: lead high trump, then aces. Defenders: lead off-suit aces.';return''}
 
-function render(){const app=$('#app');
+function render(){const app=$('#app');app.classList.toggle('game',screen==='game');
   if(screen==='menu'){app.innerHTML=menuHTML();menuFx();return}
   if(screen==='lobby')return app.innerHTML=lobbyHTML();
   const S=disp||st,sc=(pending||st).scores,me=0;
@@ -616,18 +618,18 @@ function render(){const app=$('#app');
   // table + trick
   h+=`<div id="tbl">`;
   if(st.phase==='bid1'||st.phase==='bid2'){const up=st.upcard;const dk0=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,fk=dk0+st.phase,fa=flipKey!==fk;flipKey=fk;h+=`<div class="tr" style="left:50%;top:48%"><div class="fl"><div class="fi ${fa?(st.phase==='bid1'?'in':'out'):(st.phase==='bid1'?'':'out')}">${cardHTML(up,'sm')}<div class="bk"></div></div></div></div>`;}
-  else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);const[fx,fy]=geo(vi,p.seat),[wx,wy]=busy&&winSeat>=0?(()=>{const q=pilePos(winSeat%2),W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400);return [Math.round(q[0]-(W/2-T/2+TPOS[vi][0]/100*T)),Math.round(q[1]-(H*.44-T/2+TPOS[vi][1]/100*T))]})():[0,0],sw=busy&&winSeat>=0&&S.trick.length>=(S.sitOut>=0?3:4);h+=`<div class="tr ${nw?'new':''} ${sw?'sw':''} ${sw&&p.seat===winSeat?'win':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg;--fx:${fx}px;--fy:${fy}px;--wx:${wx}px;--wy:${wy}px">${cardHTML(p.card,'sm')}</div>`}}
+  else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);const[fx,fy]=geo(vi,p.seat),[wx,wy]=busy&&winSeat>=0?(()=>{const q=pilePos(winSeat%2),W=AW(),H=AH(),T=Math.min(Math.min(W,H)*.5,400);return [Math.round(q[0]-(W/2-T/2+TPOS[vi][0]/100*T)),Math.round(q[1]-(H*.44-T/2+TPOS[vi][1]/100*T))]})():[0,0],sw=busy&&winSeat>=0&&S.trick.length>=(S.sitOut>=0?3:4);h+=`<div class="tr ${nw?'new':''} ${sw?'sw':''} ${sw&&p.seat===winSeat?'win':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg;--fx:${fx}px;--fy:${fy}px;--wx:${wx}px;--wy:${wy}px">${cardHTML(p.card,'sm')}</div>`}}
   h+=`</div>`;
   // seats
   const dk9=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,el9=dealKey===dk9?Date.now()-dealT:0,plan9=el9<DEALMS?dealPlan(st.dealer):null;
   for(let s=0;s<4;s++){const out=S.sitOut===s,n0=S.hands[s].length,n=plan9?Math.min(n0,plan9.filter(c=>c.to===s&&c.t+420<=el9).length):n0;
-    h+=`<div class="seat ${out?'out':''} ${busy&&winSeat===s?'won':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" ${s!==MY?'':'data-tip="This is you."'}>
-     ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm">${nm(s)}${s!==MY?(humans.has(s)?'':cfg.tips?' <span>('+lvl(s)+')</span>':''):''}${st.dealer===s?'<span class="dtag">dealer</span>':''}</div>${st.dealer===s?'<div class="pile" data-tip="Dealer: deals, and picks up the turned card if it\'s ordered up."><i></i><i></i><i></i></div>':''}
+    h+=`<div class="seat ${out?'out':''} ${busy&&winSeat===s?'won':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" >
+     ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm">${nm(s)}${s!==MY?(humans.has(s)?'':cfg.tips?' <span>('+lvl(s)+')</span>':''):''}${st.dealer===s?'<span class="dtag">dealer</span>':''}${s===MY&&st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'<span class="dtag turnpill">your turn</span>':''}</div>${st.dealer===s?'<div class="pile" data-tip="Dealer: deals, and picks up the turned card if it\'s ordered up."><i></i><i></i><i></i></div>':''}
      <div class="pxav" data-i="${ini(s)}"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
-  for(const tm of [0,1]){const n=st.tricks[tm];if(n>0){const e=EDGE[pileVi(tm)],vi=pileVi(tm),T=Math.min(Math.min(innerWidth,innerHeight)*.5,400);h+=`<div class="pile2 ${tm===MY%2?'us':'them'} ${vi%2?'side':''}" style="left:${(innerWidth/2-T/2+e[0]/100*T).toFixed(0)}px;top:${(innerHeight*.44-T/2+e[1]/100*T).toFixed(0)}px" data-tip="${tm===MY%2?'Our':'Their'} won tricks: ${n}">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}<b>${n}</b></div>`}}
-  if(orderFly){const el=Date.now()-orderFly.t;if(el<900){const W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400),sp=seatP(orderFly.seat),cy=H*.44-T/2+.48*T,dx=Math.round(sp[0]/100*W-W/2),dy=Math.round((orderFly.seat===MY?H-90:sp[1]/100*H)-cy);h+=`<div class="oflyw" style="left:50%;top:${cy.toFixed(0)}px"><div class="ofly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${el}ms">${cardHTML(orderFly.card,'sm')}</div></div>`;setTimeout(render,920-el)}else orderFly=null}
+  for(const tm of [0,1]){const n=st.tricks[tm];if(n>0){const e=EDGE[pileVi(tm)],vi=pileVi(tm),T=Math.min(Math.min(AW(),AH())*.5,400);h+=`<div class="pile2 ${tm===MY%2?'us':'them'} ${vi%2?'side':''}" style="left:${(AW()/2-T/2+e[0]/100*T).toFixed(0)}px;top:${(AH()*.44-T/2+e[1]/100*T).toFixed(0)}px" data-tip="${tm===MY%2?'Our':'Their'} won tricks: ${n}">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}<b>${n}</b></div>`}}
+  if(orderFly){const el=Date.now()-orderFly.t;if(el<900){const W=AW(),H=AH(),T=Math.min(Math.min(W,H)*.5,400),sp=seatP(orderFly.seat),cy=H*.44-T/2+.48*T,dx=Math.round(sp[0]/100*W-W/2),dy=Math.round((orderFly.seat===MY?H-90:sp[1]/100*H)-cy);h+=`<div class="oflyw" style="left:50%;top:${cy.toFixed(0)}px"><div class="ofly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${el}ms">${cardHTML(orderFly.card,'sm')}</div></div>`;setTimeout(render,920-el)}else orderFly=null}
   {const dk1=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk1){dealKey=dk1;dealT=Date.now();pileSeat={};SFX.deal()}}
-  if(dealT&&Date.now()-dealT<DEALMS){const el=Date.now()-dealT,W=innerWidth,H=innerHeight,dp=seatP(st.dealer),dxs=dp[0]/100*W,dys=st.dealer===MY?H-90:dp[1]/100*H;h+=`<div class="dflyw" style="left:${dxs.toFixed(0)}px;top:${dys.toFixed(0)}px">`;
+  if(dealT&&Date.now()-dealT<DEALMS){const el=Date.now()-dealT,W=AW(),H=AH(),dp=seatP(st.dealer),dxs=dp[0]/100*W,dys=st.dealer===MY?H-90:dp[1]/100*H;h+=`<div class="dflyw" style="left:${dxs.toFixed(0)}px;top:${dys.toFixed(0)}px">`;
     for(const c of dealPlan(st.dealer)){if(c.t+450<=el)continue;const tp=seatP(c.to),tx=Math.round((c.to===MY?W/2:tp[0]/100*W)-dxs),ty=Math.round((c.to===MY?H-70:tp[1]/100*H+34)-dys);h+=`<i style="--dx:${tx}px;--dy:${ty}px;--dr:${(c.t%5)*3-6}deg;animation-delay:${c.t-el}ms"></i>`}
     h+=`</div>`;if(window.__dc!==dealT){window.__dc=dealT;setTimeout(render,DEALMS-el+30);const T0=dealT;for(const c of dealPlan(st.dealer)){const w=c.t+450-el;if(w>0)setTimeout(()=>{if(dealT===T0&&screen==='game')render()},w)}}}
   // hand
@@ -636,7 +638,7 @@ function render(){const app=$('#app');
   if(humanActs&&turnFor!==st){turnFor=st;SFX.turn()}
   const canClick=humanActs&&(st.phase==='play'||st.phase==='discard');
   const dk=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk){dealKey=dk;dealT=Date.now();SFX.deal()}const el=Date.now()-dealT,dealing=el<DEALMS,hn=hand.length,mine=dealPlan(st.dealer).filter(c=>c.to===MY);
-  h+=`<div id="hand">`+hand.map((c,i)=>{const d=i-(hn-1)/2,sty=`--rot:${(d*5).toFixed(1)}deg;--px:${(201*Math.sin(d*5*Math.PI/180)).toFixed(1)}px;--py:${(201*(1-Math.cos(d*5*Math.PI/180))).toFixed(1)}px;--dd:${dealing?((mine[i]||{t:0}).t+420)-el:0}ms`;const ok=!canClick?false:st.phase==='discard'||legalCards.some(l=>same(l,c));
+  h+=`<div id="hand">`+hand.map((c,i)=>{const d=i-(hn-1)/2,sty=`--rot:${(d*5).toFixed(1)}deg;--px:${(240*Math.sin(d*5*Math.PI/180)).toFixed(1)}px;--py:${(240*(1-Math.cos(d*5*Math.PI/180))).toFixed(1)}px;--dd:${dealing?((mine[i]||{t:0}).t+420)-el:0}ms`;const ok=!canClick?false:st.phase==='discard'||legalCards.some(l=>same(l,c));
     const hi=hint&&hintFor===st&&hint.card&&same(hint.card,c);
     return cardHTML(c,'',`${canClick&&ok?'legal':''} ${canClick&&!ok?'dim':''} ${hi?'hint':''} ${holdKey===c.s+c.r?'held':''} ${st.trump&&c.r==='J'&&(c.s===st.trump||c.s===SAME[st.trump])?'bower':''} ${dealing?'deal':''}`,cfg.tips?cardTip(c,ok||!canClick):'',sty)}).join('')+`</div>`;
   // HUD
@@ -660,12 +662,12 @@ function render(){const app=$('#app');
     if(soundKey!==k){soundKey=k;if(r.team!==r.maker%2)SFX.euchre();else r.team===MY%2?SFX.point():SFX.trick(false)}
     if(r.team!==r.maker%2&&shakeKey!==k){shakeKey=k;app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),480)}}
   if(over&&soundKey!=='over'+st.scores){soundKey='over'+st.scores;SFX.over(st.scores[MY%2]>st.scores[1-MY%2])}
-  SFX.music(!!cfg.music&&screen==='game')}
-function geo(vi,seat){const W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400),cx=W/2-T/2+TPOS[vi][0]/100*T,cy=H*.44-T/2+TPOS[vi][1]/100*T,sp=seatP(seat),sx=sp[0]/100*W,sy=seat===MY?H-90:sp[1]/100*H;return [Math.round(sx-cx),Math.round(sy-cy)]}
+}
+function geo(vi,seat){const W=AW(),H=AH(),T=Math.min(Math.min(W,H)*.5,400),cx=W/2-T/2+TPOS[vi][0]/100*T,cy=H*.44-T/2+TPOS[vi][1]/100*T,sp=seatP(seat),sx=sp[0]/100*W,sy=seat===MY?H-90:sp[1]/100*H;return [Math.round(sx-cx),Math.round(sy-cy)]}
 const DEALMS=2600;
-const EDGE=[[50,98],[2,50],[50,2],[98,50]];
+const EDGE=[[50,116],[-16,50],[50,-16],[116,50]];
 function pileVi(team){const fs=pileSeat[team];const seat=fs===undefined?team:fs;return (v(seat)+2)%4}
-function pilePos(team){const W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400),e=EDGE[pileVi(team)];return [W/2-T/2+e[0]/100*T,H*.44-T/2+e[1]/100*T]}
+function pilePos(team){const W=AW(),H=AH(),T=Math.min(Math.min(W,H)*.5,400),e=EDGE[pileVi(team)];return [W/2-T/2+e[0]/100*T,H*.44-T/2+e[1]/100*T]}
 function dealPlan(dealer){const out=[];let t=0;for(let r=0;r<2;r++)for(let q=1;q<=4;q++){const n=(q%2===1)===(r===0)?2:3,to=(dealer+q)%4;for(let j=0;j<n;j++){out.push({t,to});t+=50}t+=140}return out}
 function cardHTML(c,size='',cls='',tip='',sty=''){return `<div class="card ${'HD'.includes(c.s)?'r':''} ${size} ${cls}" style="${sty}" data-s="${c.s}" data-r="${c.r}" data-tip="${esc(tip)}"><b>${c.r}</b><i>${SYM[c.s]}</i><span>${SYM[c.s]}</span></div>`}
 function ctlHTML(on){if(!on)return'';const L=legalActions(st),b=[];
@@ -695,7 +697,6 @@ function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" 
   <label>Play to<select onchange="set('target',+this.value)">${opt('target',[[5,'5'],[7,'7'],[10,'10']])}</select></label>
   <div class="lab">Help and sound</div><label>Tooltips &amp; coach<select onchange="set('tips',this.value==='true')">${opt('tips',[[true,'On'],[false,'Off']])}</select></label>
   <label>Sound effects<select onchange="set('sound',this.value==='true');SFX.click()">${opt('sound',[[true,'On'],[false,'Off']])}</select></label>
-  <label>Music<select onchange="set('music',this.value==='true')">${opt('music',[[false,'Off'],[true,'On']])}</select></label>
   <label>Com speed<select onchange="set('speed',+this.value)">${opt('speed',[[1200,'Slow'],[700,'Normal'],[250,'Fast']])}</select></label>
   </div></div></div>`}
 let setOpen=false;function toggleSet(b){setOpen=!setOpen;b.classList.toggle('open',setOpen);b.nextElementSibling.classList.toggle('open',setOpen)}
