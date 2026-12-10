@@ -11,9 +11,9 @@ html,body{height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-ad
 body{background:var(--paper);color:var(--ink);font:500 15px/1.5 "Bricolage","Avenir Next",system-ui,sans-serif;font-variation-settings:"opsz" 14}
 #app{position:fixed;inset:0}
 button,input,select{font:inherit;color:inherit}
-button{font-weight:600;font-size:15px;line-height:1;border-radius:var(--pill);padding:12px 22px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;translate:var(--bx,0px) var(--by,0px);transition:background .15s,color .15s,translate .25s var(--ease),scale .15s}
-button:active{scale:.96}
-button:hover{background:var(--ink);color:#fff}
+button{font-weight:600;font-size:15px;line-height:1;border-radius:var(--pill);padding:12px 22px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;transition:background .15s,color .15s,scale .18s var(--ease)}
+button:active:not(:disabled){scale:.94}
+button:hover:not(:disabled){background:var(--ink);color:#fff;scale:.97}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.pri:hover{background:var(--ink);border-color:var(--ink)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input[type=text],#jc{border:1.5px solid var(--ink);border-radius:var(--pill);padding:11px 18px;background:var(--card);text-transform:uppercase}
@@ -517,9 +517,6 @@ document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.c
 document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(!c)return;const n=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#hand .card');if(n!==c)holdKey=null});
 document.addEventListener('pointermove',e=>{if(holdKey&&!(e.target.closest&&e.target.closest('#hand .card')))holdKey=null;if(RM)return;const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1;
   if(!FX.raf)FX.raf=requestAnimationFrame(()=>{FX.raf=0;const r=document.documentElement.style;r.setProperty('--mx',x.toFixed(3));r.setProperty('--my',y.toFixed(3))});
-  const b=screen==='game'?null:e.target.closest&&e.target.closest('button');
-  if(FX.mb&&FX.mb!==b){FX.mb.style.removeProperty('--bx');FX.mb.style.removeProperty('--by');FX.mb=null}
-  if(b&&!b.disabled){const r=b.getBoundingClientRect();b.style.setProperty('--bx',Math.max(-6,Math.min(6,(e.clientX-r.left-r.width/2)*.12))+'px');b.style.setProperty('--by',Math.max(-4,Math.min(4,(e.clientY-r.top-r.height/2)*.18))+'px');FX.mb=b}
   const hc=e.target.closest&&e.target.closest('#hand .card');if(hc){const r=hc.getBoundingClientRect();hc.style.setProperty('--rx',(((e.clientX-r.left)/r.width-.5)*26).toFixed(1));hc.style.setProperty('--ry',((-((e.clientY-r.top)/r.height-.5))*14).toFixed(1))}});
 document.addEventListener('pointerdown',e=>{if(RM||screen==='game')return;const d=document.createElement('div');d.className='tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),800)});
 function splitTitle(m){const h=m.querySelector('h1');if(!h||h.dataset.sp)return;h.dataset.sp=1;let i=0;h.innerHTML=[...h.textContent].map(c=>c===' '?' ':`<span class="cw"><span class="ch" style="--i:${i++}">${c}</span></span>`).join('')}
