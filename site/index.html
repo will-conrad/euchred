@@ -680,14 +680,14 @@ function cancelLobby(){if(peer)peer.destroy();peer=conn=null;conns={};role='solo
 function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" ${String(cfg[v])===String(k)?'selected':''}>${n}</option>`).join('');
   const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
   return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="menu"><h1>Euchre'd</h1><p class="sub">Four seats, two teams, one very smug jack. Bring friends or borrow some bots.</p>
-  <div class="modes"><button class="pri" onclick="startGame('play')">Play with an AI partner</button>
+  <div class="modes"><button class="pri" onclick="startGame('play')">Play with a Com partner</button>
   <div class="two"><button onclick="startGame('practice')">Tooltips mode</button><button onclick="hostOnline()">Host online</button></div>
   <input id="pname" type="text" class="nameIn" placeholder="Your name (for online games)" maxlength=12 value="${esc(cfg.name||'')}" oninput="set('name',cleanName(this.value))" autocomplete=off>
   <div style="display:flex;gap:8px"><input id="jc" type="text" placeholder="Room code" maxlength=4 autocapitalize=characters autocomplete=off spellcheck=false><button onclick="joinOnline($('#jc').value)">Join</button></div></div>
   ${st&&!over&&st.phase!=='gameOver'?'<button class="resume" onclick="screen=\'game\';render()">Resume game</button>':''}
   <button class="setbtn ${setOpen?'open':''}" onclick="toggleSet(this)">Settings <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="drawer ${setOpen?'open':''}"><div class="inner"><div class="lab">Game</div><label>Opponent difficulty<select onchange="set('opp',this.value)">${opt('opp',LV)}</select></label>
-  <label>Partner (AI) difficulty<select onchange="set('partner',this.value)">${opt('partner',LV)}</select></label>
+  <label>Partner (Com) difficulty<select onchange="set('partner',this.value)">${opt('partner',LV)}</select></label>
   <label>Stick the dealer<select onchange="set('stick',this.value==='true')">${opt('stick',[[true,'On'],[false,'Off (redeal)']])}</select></label>
   <label>Allow going alone<select onchange="set('alone',this.value==='true')">${opt('alone',[[true,'On'],[false,'Off']])}</select></label>
   <label>Farmer's hand<select onchange="set('farmer',this.value)">${opt('farmer',[['swap','Swap with kitty'],['redeal','Redeal'],['off','Off']])}</select></label>
@@ -695,7 +695,7 @@ function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" 
   <div class="lab">Help and sound</div><label>Tooltips &amp; coach<select onchange="set('tips',this.value==='true')">${opt('tips',[[true,'On'],[false,'Off']])}</select></label>
   <label>Sound effects<select onchange="set('sound',this.value==='true');SFX.click()">${opt('sound',[[true,'On'],[false,'Off']])}</select></label>
   <label>Music<select onchange="set('music',this.value==='true')">${opt('music',[[false,'Off'],[true,'On']])}</select></label>
-  <label>AI speed<select onchange="set('speed',+this.value)">${opt('speed',[[1200,'Slow'],[700,'Normal'],[250,'Fast']])}</select></label>
+  <label>Com speed<select onchange="set('speed',+this.value)">${opt('speed',[[1200,'Slow'],[700,'Normal'],[250,'Fast']])}</select></label>
   </div></div></div>`}
 let setOpen=false;function toggleSet(b){setOpen=!setOpen;b.classList.toggle('open',setOpen);b.nextElementSibling.classList.toggle('open',setOpen)}
 
