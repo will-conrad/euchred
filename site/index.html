@@ -871,9 +871,10 @@ document.addEventListener('click',e=>{if(!TOUCH()||!cfg.tips)return;const t=e.ta
   if(t&&!t.closest('#hand')&&!t.closest('button')&&!t.closest('label')&&!t.closest('.ov')){const r=t.getBoundingClientRect();tipX=r.left+r.width/2;tipY=t===tipEl?tipY:r.top;if(t===tipEl&&tip.style.display==='block'){hideTip();return}tipY=r.top;showTip(t,0);clearTimeout(tipHide);tipHide=setTimeout(hideTip,4500)}else hideTip()},true);
 /* cursor + scroll motion */
 const FX={raf:0,mb:null},RM=false;
-document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(c)holdKey=c.dataset.s+c.dataset.r});
-document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(!c)return;const n=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#hand .card');if(n!==c)holdKey=null});
-document.addEventListener('pointermove',e=>{if(holdKey&&!(e.target.closest&&e.target.closest('#hand .card')))holdKey=null;if(RM)return;const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1;
+const setHold=c=>{holdKey=c?c.dataset.s+c.dataset.r:null;document.querySelectorAll('#hand .card.held').forEach(x=>{if(x!==c)x.classList.remove('held')});if(c)c.classList.add('held')};
+document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(c)setHold(c)});
+document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(!c)return;const n=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#hand .card');if(n!==c)setHold(null)});
+document.addEventListener('pointermove',e=>{if(holdKey&&!(e.target.closest&&e.target.closest('#hand .card')))setHold(null);if(RM)return;const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1;
   if(!FX.raf)FX.raf=requestAnimationFrame(()=>{FX.raf=0;const r=document.documentElement.style;r.setProperty('--mx',x.toFixed(3));r.setProperty('--my',y.toFixed(3))});
   const hc=e.target.closest&&e.target.closest('#hand .card');if(hc){const r=hc.getBoundingClientRect();hc.style.setProperty('--rx',(((e.clientX-r.left)/r.width-.5)*26).toFixed(1));hc.style.setProperty('--ry',((-((e.clientY-r.top)/r.height-.5))*14).toFixed(1))}});
 document.addEventListener('pointerdown',e=>{if(RM||screen==='game')return;const d=document.createElement('div');d.className='tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),800)});
