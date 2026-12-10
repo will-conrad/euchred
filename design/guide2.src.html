@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Euchre'd — UI style guide v2</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Bricolage";src:url(data:font/ttf;base64,/*FONT*/) format("truetype");font-weight:200 800}
+:root{--paper:#F7F5EF;--card:#fff;--ink:#1B1B1F;--ink2:#6B6B73;--line:#1B1B1F1f;--acc:#D9442A;--r:14px;--pill:999px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:500 15px/1.5 "Bricolage","Avenir Next",system-ui,sans-serif;font-variation-settings:"opsz" 14}
+.wrap{max-width:1000px;margin:0 auto;padding:0 32px}
+header{padding:64px 0 40px}
+h1{font:700 56px/1 "Bricolage";letter-spacing:-.035em;font-variation-settings:"opsz" 72}
+header p{color:var(--ink2);margin-top:10px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+.sh{display:flex;gap:14px;align-items:baseline;margin-bottom:20px}
+.sh small{font:600 12px/1 ui-monospace,Menlo,monospace;color:var(--ink2)}
+h2{font:700 22px/1 "Bricolage";letter-spacing:-.02em}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.lab{font:600 11px/1 "Bricolage";letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:12px;display:block}
+.sw{border-radius:var(--r);height:96px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);font-weight:600}
+.sw small{font:500 11px/1.3 ui-monospace,Menlo,monospace;opacity:.8}.dk{color:#fff}
+.row{display:flex;align-items:baseline;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.k{width:150px;flex:none;font:500 11px/1.4 ui-monospace,Menlo,monospace;color:var(--ink2)}
+.btn{font:600 15px/1 "Bricolage";border-radius:var(--pill);padding:12px 22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.dk{background:var(--ink);color:#fff}.btn[disabled]{opacity:.35}.btn.sm{padding:8px 14px;font-size:13px}
+.inp{font:500 15px "Bricolage";border:1.5px solid var(--ink);border-radius:var(--pill);padding:11px 18px;background:var(--card);width:100%}
+.tog{width:44px;height:26px;border-radius:var(--pill);border:1.5px solid var(--ink);position:relative;display:inline-block;background:var(--card)}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:var(--ink)}
+.tog.on{background:var(--ink)}.tog.on::after{left:21px;background:#fff}
+.mo{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.card{width:78px;height:110px;border-radius:9px;background:#fff;border:1px solid #1b1b1f40;position:relative;font:700 22px/1 "Bricolage";box-shadow:0 6px 14px -6px #1b1b1f50;flex:none}
+.card b{position:absolute;left:8px;top:7px}.card i{position:absolute;left:8px;top:32px;font:normal 15px/1 Georgia,serif}.card em{position:absolute;right:7px;bottom:4px;font:normal 44px/1 Georgia,serif}
+.card.r{color:var(--acc)}.card.back{background:var(--ink)}.card.back::after{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border:1.5px solid #ffffff66;border-radius:50%}
+.card.hint{outline:2.5px solid var(--acc);outline-offset:3px}.card.dim{opacity:.38;box-shadow:none}
+.cards{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}.cards figure{display:flex;flex-direction:column;gap:10px}
+figcaption{font:500 11px ui-monospace,Menlo,monospace;color:var(--ink2)}
+.av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 22px/1 "Bricolage";color:#fff;position:relative}
+.av.us{background:var(--acc)}.av.them{background:var(--ink)}.av.turn{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.av .d{position:absolute;right:-3px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.trump{width:68px;height:68px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:normal 34px/1 Georgia,serif;background:var(--card)}
+.score{display:flex;gap:10px}.score div{text-align:center;min-width:64px}.score b{font:700 38px/1 "Bricolage";letter-spacing:-.03em;display:block}.score small{font:600 11px/1 "Bricolage";letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.pips{display:flex;gap:5px;margin-top:8px;justify-content:center}.pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink)}.pips i.f{background:var(--ink)}
+.coach{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:var(--r);padding:14px 16px;font-size:14px;max-width:340px}
+.coach b{display:block;font:600 11px/1 "Bricolage";letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
+.msg{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:var(--pill);padding:9px 18px;font-weight:600}
+.mock{position:relative;border:1px solid var(--line);border-radius:18px;height:470px;overflow:hidden;background:var(--paper)}
+.abs{position:absolute}
+.tbl{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-130px 0 0 -115px;border-radius:50%;border:1px dashed #1b1b1f55}
+ul{list-style:none;padding:0;display:grid;gap:8px}ul li{padding-left:18px;position:relative}ul li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.mono{font:500 12px/1.5 ui-monospace,Menlo,monospace;color:var(--ink2)}
+@media(max-width:800px){.g2,.g3,.g5{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div class="wrap"><header><h1>Euchre'd</h1><p>UI style guide v2 · proposal for approval</p></header>
+
+<section><div class="sh"><small>01</small><h2>Principles</h2></div>
+<ul><li>Neutral paper, ink text, one accent colour.</li><li>Circles for people, trump, score pips and buttons. Cards are the only rectangles.</li><li>Thin 1px lines, soft shadows on cards only. No gradients, glass or glow.</li><li>Motion is short and only follows your actions.</li></ul></section>
+
+<section><div class="sh"><small>02</small><h2>Colour</h2></div>
+<div class="grid g5">
+<div class="sw" style="background:var(--paper)">Paper<small>#F7F5EF · page</small></div>
+<div class="sw" style="background:#fff">Surface<small>#FFFFFF · panels, cards</small></div>
+<div class="sw dk" style="background:var(--ink)">Ink<small>#1B1B1F · text, opponents</small></div>
+<div class="sw dk" style="background:var(--acc)">Accent<small>#D9442A · you, red suits, primary, hint</small></div>
+<div class="sw" style="background:var(--ink2);color:#fff">Ink 60<small>#6B6B73 · secondary text</small></div></div>
+<p class="mono" style="margin-top:14px">Teams: Us = accent, Them = ink. Suits: ♥ ♦ accent, ♠ ♣ ink; the glyph always shows, colour is never the only signal. White text on accent only at 15px+ semibold.</p></section>
+
+<section><div class="sh"><small>03</small><h2>Type</h2></div>
+<div class="box">
+<div class="row"><span class="k">Display · 700 · 56px · −3.5%</span><span style="font:700 56px/1 Bricolage;letter-spacing:-.035em">Euchre'd</span></div>
+<div class="row"><span class="k">Heading · 700 · 22px · −2%</span><span style="font:700 22px/1.1 Bricolage;letter-spacing:-.02em">Your turn to bid</span></div>
+<div class="row"><span class="k">Body · 500 · 15px</span><span>Pick up the turned card, then discard one.</span></div>
+<div class="row"><span class="k">Label · 600 · 11px · caps +10%</span><span class="lab" style="margin:0">Tricks won</span></div>
+<div class="row"><span class="k">Suit glyphs · Georgia</span><span style="font:30px Georgia;color:var(--acc)">♥ ♦ <span style="color:var(--ink)">♠ ♣</span></span></div></div>
+<p class="mono" style="margin-top:12px">Bricolage Grotesque, one embedded file (~400 KB). Two weights in use: 500 and 700. Sentence case; caps only on labels.</p></section>
+
+<section><div class="sh"><small>04</small><h2>Controls</h2></div>
+<div class="grid g2"><div class="box"><span class="lab">Buttons</span><div class="mo"><button class="btn pri">Order up</button><button class="btn">Pass</button><button class="btn dk">Menu</button><button class="btn sm">Join</button><button class="btn" disabled>Disabled</button></div><p class="mono" style="margin-top:14px">Pill, 1.5px ink outline, no shadow. Hover fills. Focus: 2px accent ring.</p></div>
+<div class="box"><span class="lab">Input and toggle</span><div class="grid" style="gap:12px"><input class="inp" value="Room code" readonly><div class="mo"><span class="tog on"></span><span class="tog"></span></div></div></div></div></section>
+
+<section><div class="sh"><small>05</small><h2>Cards</h2></div>
+<div class="box cards">
+<figure><div class="card r"><b>A</b><i>♥</i><em>♥</em></div><figcaption>red</figcaption></figure>
+<figure><div class="card"><b>K</b><i>♠</i><em>♠</em></div><figcaption>black</figcaption></figure>
+<figure><div class="card hint r"><b>Q</b><i>♦</i><em>♦</em></div><figcaption>hint · accent ring</figcaption></figure>
+<figure><div class="card dim"><b>9</b><i>♣</i><em>♣</em></div><figcaption>not legal · 38%</figcaption></figure>
+<figure><div class="card back"></div><figcaption>back</figcaption></figure></div>
+<p class="mono" style="margin-top:12px">Hand is a shallow fan (4° per card). Hover lifts 14px. Bowers show a small "bower" tag under the rank, not a colour change.</p></section>
+
+<section><div class="sh"><small>06</small><h2>Players, trump, score</h2></div>
+<div class="grid g3">
+<div class="box"><span class="lab">Seats</span><div class="mo"><div class="av us turn">Y<span class="d"></span></div><div class="av us">P</div><div class="av them">R</div><div class="av them">W</div></div><p class="mono" style="margin-top:12px">Us accent, Them ink. Turn = outer ring. Dealer = white dot.</p></div>
+<div class="box"><span class="lab">Trump</span><div class="trump" style="color:var(--acc)">♥</div><p class="mono" style="margin-top:12px">Beside the table, never over cards.</p></div>
+<div class="box"><span class="lab">Score</span><div class="score"><div><b>7</b><small>Us</small><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div></div><div><b>4</b><small>Them</small><div class="pips"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div></div></div></div></section>
+
+<section><div class="sh"><small>07</small><h2>Coach and messages</h2></div>
+<div class="grid g2"><div class="box"><span class="lab">Tooltips mode</span><div class="coach"><b>Coach</b>Hand strength 16.0. Order up. Suggested card is ringed.</div></div>
+<div class="box"><span class="lab">Table message</span><span class="msg">Your turn to bid</span><p class="mono" style="margin-top:12px">One line, fades in, leaves after 2.5 s.</p></div></div></section>
+
+<section><div class="sh"><small>08</small><h2>Layout</h2></div>
+<div class="grid g2">
+<div class="mock"><div class="abs" style="left:36px;top:40px;width:260px;display:grid;gap:10px"><h1 style="font-size:46px;margin-bottom:12px">Euchre'd</h1><button class="btn pri">Play</button><button class="btn">Tooltips mode</button><button class="btn">Host online</button><input class="inp" value="Room code" readonly><span class="mono">Difficulty · stick the dealer · alone · farmer's hand · play to</span></div><div class="abs" style="right:-70px;top:90px;width:260px;height:260px;border-radius:50%;border:1px solid #1b1b1f40"></div><div class="abs" style="right:30px;top:160px;width:130px;height:130px;border-radius:50%;background:var(--acc)"></div></div>
+<div class="mock"><div class="abs" style="left:16px;top:14px"><div class="score"><div><b>7</b><small>Us</small></div><div><b>4</b><small>Them</small></div></div></div>
+<div class="abs trump" style="right:16px;top:14px;width:52px;height:52px;font-size:26px;color:var(--acc)">♥</div>
+<div class="abs av them" style="left:50%;top:14px;margin-left:-28px">S</div><div class="abs av us" style="left:18px;top:50%;margin-top:-28px">P</div><div class="abs av them" style="right:18px;top:50%;margin-top:-28px">W</div>
+<div class="tbl"><div class="card r" style="left:82px;top:-34px;transform:rotate(-4deg);width:60px;height:84px"></div><div class="card" style="left:-12px;top:70px;transform:rotate(5deg);width:60px;height:84px"></div><div class="card" style="right:-12px;top:60px;transform:rotate(-5deg);width:60px;height:84px"></div><div class="card r" style="left:82px;bottom:-34px;transform:rotate(3deg);width:60px;height:84px"></div></div>
+<div class="abs" style="left:50%;bottom:136px;transform:translateX(-50%)"><span class="msg" style="font-size:13px;padding:6px 14px">Your lead</span></div>
+<div class="abs" style="left:50%;bottom:-36px;margin-left:-135px;display:flex"><div class="card r" style="transform:rotate(-8deg) translateY(8px);margin-right:-26px"></div><div class="card" style="transform:rotate(-4deg);margin-right:-26px"></div><div class="card hint r" style="margin-right:-26px"></div><div class="card" style="transform:rotate(4deg);margin-right:-26px"></div><div class="card" style="transform:rotate(8deg) translateY(8px)"></div></div>
+<div class="abs" style="right:14px;bottom:14px;display:flex;gap:8px"><button class="btn sm">Menu</button><button class="btn sm">Sound</button></div></div></div>
+<p class="mono" style="margin-top:12px">Page is Paper. One large accent circle appears on the menu only; the table screen has none.</p></section>
+
+<section><div class="sh"><small>09</small><h2>Motion and sound</h2></div>
+<div class="grid g2"><div class="box"><ul><li>Deal: 40 ms stagger, 250 ms each.</li><li>Play: 220 ms ease to the table.</li><li>Trick won: cards slide to the winner.</li><li>Your turn: ring on your disc, no loop.</li><li>Reduced motion: 100 ms fades.</li></ul></div>
+<div class="box"><ul><li>Synthesized, no files.</li><li>Click, play, pass, order up, trick, hand won.</li><li>Music off by default.</li></ul></div></div></section>
+
+<section><div class="sh"><small>10</small><h2>Access</h2></div>
+<ul><li>44 px touch targets, keyboard play (arrows, Enter).</li><li>Contrast AA or better, visible focus ring.</li><li>Works from 360 px wide.</li></ul></section>
+</div></body></html>

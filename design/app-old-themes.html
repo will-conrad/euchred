@@ -1,0 +1,555 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Euchre'd — play with a friend</title>
+<meta name="description" content="Team up with a friend against two bots in Euchre'd. Share a code, deal, play.">
+<meta property="og:title" content="Euchre'd — play with a friend"><meta property="og:description" content="Share a game code, team up, and take on two bots in Euchre'd.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='22' height='28' rx='3' fill='%23fff' stroke='%23111' stroke-width='3'/%3E%3Ctext x='15' y='23' font-size='16' text-anchor='middle' fill='%23ff3b4e'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Press Start 2P";src:url(data:font/ttf;base64,/*FONT*/) format("truetype")}
+@font-face{font-family:"Bebas Neue";src:url(data:font/ttf;base64,/*FONT2*/) format("truetype")}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+body{background:radial-gradient(ellipse at 50% 15%,#6b3f22,#2a1a12 75%)}
+#app{position:fixed;inset:0}
+button{font:600 14px system-ui;padding:9px 16px;border-radius:20px;border:2px solid #fff8;background:#0006;color:#fff;cursor:pointer}
+button:hover{background:#fff;color:#222}button:disabled{opacity:.4;pointer-events:none}
+button.pri{background:#e8b04a;color:#2a1a12;border-color:#e8b04a}
+/* menu */
+.menu{max-width:560px;margin:5vh auto;padding:28px;background:#1d120cdd;border-radius:18px;border:2px solid #7a4a26;overflow:auto;max-height:90vh}
+.menu h1{font-size:40px;color:#e8b04a;margin-bottom:4px}.menu p.sub{opacity:.7;margin-bottom:18px}
+.menu .modes{display:grid;gap:10px;margin-bottom:18px}.menu .modes button{padding:14px;text-align:left;font-size:16px}
+.menu label{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:14px}
+.menu select{padding:5px;border-radius:6px}
+/* table */
+#tbl{position:absolute;left:50%;top:46%;width:min(66vw,820px);height:min(40vh,380px);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#2f7a4f,#1d5236);border:14px solid #7a4a26;box-shadow:0 30px 60px #0008,inset 0 0 60px #0006}
+.seat{position:absolute;text-align:center;width:150px;transform:translate(-50%,-50%)}
+.seat .av{width:50px;height:50px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 35% 30%,#fff6,transparent 40%),#e8b48a;border:2px solid #0004;position:relative}
+.seat .av::before,.seat .av::after{content:"";position:absolute;top:20px;width:5px;height:7px;border-radius:50%;background:#222}.seat .av::before{left:14px}.seat .av::after{right:14px}
+.seat .bd{width:70px;height:26px;margin:-4px auto 0;border-radius:24px 24px 4px 4px;background:var(--c)}
+.seat.out{opacity:.35}.seat.turn .av{box-shadow:0 0 0 4px #ffd35c,0 0 20px #ffd35c}
+.seat .nm{font:600 12px system-ui;text-shadow:0 1px 3px #000;margin-bottom:3px}
+.seat .bub{position:absolute;left:50%;top:-34px;transform:translateX(-50%);background:#fff;color:#222;font:600 13px system-ui;padding:5px 10px;border-radius:12px;white-space:nowrap;z-index:5}
+.backs{display:flex;justify-content:center;margin-top:4px;height:30px}.backs i{width:20px;height:28px;margin:0 -5px;border-radius:3px;background:repeating-linear-gradient(45deg,#7a1f2b,#7a1f2b 3px,#a8323f 3px,#a8323f 6px);border:1px solid #fff8}
+.dealer{display:inline-block;background:#e8b04a;color:#222;border-radius:50%;width:18px;height:18px;font:700 11px/18px system-ui;margin-left:4px}
+/* cards */
+.card{width:76px;height:106px;background:#fbf6e9;border-radius:8px;border:1px solid #0004;color:#222;position:relative;box-shadow:0 5px 12px #0006;font-family:system-ui;user-select:none}
+.card.r{color:#c9302c}.card b{position:absolute;top:6px;left:8px;font-size:22px}.card i{position:absolute;top:28px;left:8px;font-size:18px;font-style:normal}.card span{position:absolute;bottom:4px;right:8px;font-size:40px}
+.card.sm{width:54px;height:76px}.card.sm b{font-size:16px;top:4px;left:5px}.card.sm i{font-size:13px;top:21px;left:5px}.card.sm span{font-size:28px}
+#hand{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;z-index:10}
+#hand .card{margin:0 -6px;transition:transform .15s;cursor:default}
+#hand .card.legal{cursor:pointer}#hand .card.legal:hover{transform:translateY(-22px)}
+#hand .card.dim{filter:brightness(.55)}#hand .card.hint{box-shadow:0 0 0 4px #ffd35c,0 0 20px #ffd35c}
+.tr{position:absolute;transform:translate(-50%,-50%)}.bower{background:linear-gradient(115deg,#fbf6e9 40%,#ffe9a0 50%,#fbf6e9 60%)}
+/* hud */
+.hud{position:absolute;background:#000a;border:1px solid #fff3;border-radius:12px;padding:10px 14px;font-size:13px;z-index:20}
+#score{left:12px;top:12px;}body.v3d #score{top:auto;bottom:56px;}#score{display:flex;gap:16px}.trk{text-align:center;font-weight:600}.trk .big{font-size:22px}
+.pair{position:relative;width:62px;height:70px;margin:4px auto}.pair .c{position:absolute;width:42px;height:58px;background:#fff;border-radius:5px;padding:3px;font:700 11px system-ui;border:1px solid #0004;line-height:1.2}
+.pair .c.two{left:0;top:0}.pair .c.three{left:18px;top:10px;box-shadow:-2px 2px 4px #0006}.pair .c .p{color:#ddd}.pair .c .p.on{color:currentColor}.pair .c.red{color:#c9302c}.pair .c.blk{color:#111}
+#info{right:12px;top:12px;max-width:230px;line-height:1.5}#coach{right:12px;bottom:150px;max-width:260px;line-height:1.45;border-color:#ffd35c88}#coach b{color:#ffd35c}
+#ctl{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:90vw;z-index:30;background:#000a;padding:10px 14px;border-radius:14px}
+#msg{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:#000a;padding:6px 16px;border-radius:14px;font-weight:600;z-index:25}
+#tip{position:fixed;display:none;max-width:250px;background:#111e;color:#fff;font:13px/1.4 system-ui;padding:9px 12px;border-radius:8px;z-index:100;pointer-events:none;border:1px solid #fff4}#tip b{color:#ffd35c}
+.ov{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:60}
+.ov .box{background:#1d120c;border:2px solid #e8b04a;border-radius:16px;padding:26px 34px;text-align:center;max-width:420px}.ov h2{color:#e8b04a;margin-bottom:10px}.ov p{margin:6px 0 16px}
+.menubtn{position:absolute;left:12px;bottom:12px;z-index:40;padding:6px 12px;font-size:12px}
+#c3d{position:fixed;inset:0;z-index:0}body:not(.v3d) #c3d{display:none!important}
+#cfelt{position:fixed;inset:0;z-index:0;display:block}body:not(.felt) #cfelt{display:none!important}#app{z-index:1}
+body.v3d{background:#1c110b}body.v3d #tbl{display:none}body.v3d .seat .av,body.v3d .seat .bd,body.v3d .seat .backs{display:none}
+body.v3d .seat{transform:translate(-50%,-100%)}body.v3d .seat.turn .nm{color:#ffd35c}body.v3d #msg{top:14px}body.v3d .seat[data-v="0"] .nm{display:none}body.v3d .seat .bub{top:-30px}
+body.v3d #hand{perspective:900px;bottom:-14px}body.v3d #hand .card{width:100px;height:140px;margin:0 -10px}body.v3d #hand .card b{font-size:28px}body.v3d #hand .card i{top:36px;font-size:22px}body.v3d #hand .card span{font-size:56px}
+body.v3d #ctl,body.v3d #coach{bottom:190px}
+/* ---------- arcade theme (Cube Slam-style) ---------- */
+body.arcade{background:#dff1fb;color:#111;font-family:"Arial Black","Helvetica Neue",Arial,system-ui,sans-serif}
+body.arcade.v3d{background:#dff1fb}
+body.arcade button{background:#fff;color:#111;border:3px solid #111;border-radius:4px;box-shadow:4px 4px 0 #111;text-transform:uppercase;letter-spacing:.03em;font-family:inherit;font-weight:900}
+body.arcade button:hover{background:#ffd23f;color:#111;transform:translate(-1px,-1px);box-shadow:5px 5px 0 #111}
+body.arcade button.pri{background:#ffd23f}body.arcade button.pri:hover{background:#ff5a5f;color:#fff}
+body.arcade .menu{background:#fff;color:#111;border:4px solid #111;border-radius:6px;box-shadow:12px 12px 0 #111}
+body.arcade .menu h1{text-transform:uppercase;color:#111;font-size:56px;letter-spacing:.04em;text-shadow:4px 4px 0 #ff5a5f,8px 8px 0 #2ec4b6}
+body.arcade .menu p.sub{opacity:1;color:#555;text-transform:uppercase;font-size:12px;letter-spacing:.1em}
+body.arcade .menu label{font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+body.arcade .menu select,body.arcade input{border:3px solid #111;border-radius:4px;font-family:inherit;background:#fff;color:#111}
+body.arcade .hud{background:#fff;color:#111;border:3px solid #111;border-radius:4px;box-shadow:5px 5px 0 #111}
+body.arcade .hud b,body.arcade #info b{color:#ff3b4e!important}
+body.arcade #coach{border-color:#111}body.arcade #coach b{color:#7b5cff!important}
+body.arcade .seat .nm{color:#111;text-shadow:none;background:#fff;border:2px solid #111;border-radius:3px;padding:2px 6px;display:inline-block;text-transform:uppercase;font-size:11px}
+body.arcade .seat .nm span{opacity:.6!important}body.arcade.v3d .seat.turn .nm{background:#ffd23f;color:#111}
+body.arcade .seat .bub{background:#111;color:#fff;border-radius:3px;text-transform:uppercase;font-size:12px}
+body.arcade #msg{background:#111;color:#fff;border-radius:3px;text-transform:uppercase;font-size:13px;letter-spacing:.04em}
+body.arcade #ctl{background:#fff;border:3px solid #111;border-radius:4px;box-shadow:5px 5px 0 #111;color:#111}
+body.arcade .card{background:#fff;border:3px solid #111;border-radius:6px;box-shadow:4px 4px 0 #111;color:#111}body.arcade .card.r{color:#ff3b4e}
+body.arcade #hand .card.hint{box-shadow:0 0 0 4px #ffd23f,4px 4px 0 #111}body.arcade .bower{background:linear-gradient(115deg,#fff 40%,#fff3b0 50%,#fff 60%)}
+body.arcade .ov{background:#dff1fbcc}body.arcade .ov .box{background:#fff;color:#111;border:4px solid #111;border-radius:6px;box-shadow:10px 10px 0 #111}body.arcade .ov h2{color:#111;text-transform:uppercase;text-shadow:3px 3px 0 #ffd23f}
+body.arcade #tbl{background:#2ec4b6;border-color:#fff;box-shadow:8px 8px 0 #111;border-radius:30%}
+body.arcade .dealer{background:#ffd23f;border:2px solid #111}
+body.arcade #tip{background:#111;border:none;border-radius:3px}
+.invite{display:flex;gap:8px;margin:10px 0}.invite input{flex:1;padding:8px;font-size:13px}
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.12em;shape-rendering:crispEdges;fill:currentColor}
+.pxav{display:none}
+/* ---------- pixel theme ---------- */
+body.pixel{font-family:"Press Start 2P","Courier New",monospace;color:#fff;background-color:#1a1450;background-image:linear-gradient(#ffffff10 2px,transparent 2px),linear-gradient(90deg,#ffffff10 2px,transparent 2px);background-size:32px 32px;-webkit-font-smoothing:none}
+body.pixel button,body.pixel input,body.pixel select{font-family:inherit}
+body.pixel button{font-size:10px;line-height:1.5;padding:11px 14px;background:#fff;color:#111;border:4px solid #111;border-radius:0;box-shadow:4px 4px 0 #111;text-transform:uppercase}
+body.pixel button:hover{background:#ffd400;color:#111;transform:translate(-2px,-2px);box-shadow:6px 6px 0 #111}
+body.pixel button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+body.pixel button.pri{background:#ff2e63;color:#fff}body.pixel button.pri:hover{background:#ffd400;color:#111}
+body.pixel .menu{max-width:640px;background:#fff;color:#111;border:4px solid #111;border-radius:0;box-shadow:8px 8px 0 #ff2e63,16px 16px 0 #111}
+body.pixel .menu h1{font-size:30px;color:#111;text-transform:uppercase;text-shadow:4px 4px 0 #ffd400,8px 8px 0 #ff2e63;margin-bottom:14px}
+body.pixel .menu p.sub{font-size:9px;line-height:1.7;opacity:1;color:#444;text-transform:uppercase}
+body.pixel .menu .modes button{display:flex;align-items:center;gap:12px;font-size:10px;padding:13px}
+body.pixel .menu .modes button .ic{width:18px;height:18px;flex:none}
+body.pixel .menu label{font-size:9px;text-transform:uppercase;line-height:1.5}
+body.pixel .menu select,body.pixel input{border:4px solid #111;border-radius:0;background:#fff;color:#111;font-size:10px;padding:6px}
+body.pixel .hud{background:#fff;color:#111;border:4px solid #111;border-radius:0;box-shadow:4px 4px 0 #111;font-size:9px;line-height:1.7}
+body.pixel .hud b,body.pixel #info b{color:#ff2e63!important}
+body.pixel #coach{background:#ffd400;border-color:#111}body.pixel #coach b{color:#111!important;text-decoration:underline}
+body.pixel .trk .big{font-size:22px}
+body.pixel #tbl{width:min(62vw,780px);border:8px solid #111;border-radius:0;background:#00b36e conic-gradient(#0000 25%,#0000001a 0 50%,#0000 0 75%,#0000001a 0) 0 0/16px 16px;box-shadow:0 0 0 8px #ffd400,0 0 0 16px #111,20px 20px 0 16px #00000066}
+body.pixel .seat{width:170px}
+body.pixel .pxav{display:block;width:76px;height:76px;margin:0 auto 8px;background:var(--c);border:4px solid #111;box-shadow:4px 4px 0 #111;position:relative}
+body.pixel .pxav svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+body.pixel .seat .av,body.pixel .seat .bd{display:none}
+body.pixel .seat .nm{display:inline-block;font-size:9px;line-height:1.5;background:var(--c);color:#111;border:3px solid #111;padding:4px 7px;text-transform:uppercase;text-shadow:none}
+body.pixel .seat .nm span{opacity:.75!important}
+body.pixel .seat.turn .pxav{animation:hop .5s steps(2) infinite;box-shadow:0 0 0 4px #fff,4px 4px 0 4px #111}
+body.pixel .seat.turn .nm{background:#fff}
+@keyframes hop{50%{transform:translateY(-6px)}}
+body.pixel .seat .bub{background:#fff;color:#111;border:3px solid #111;border-radius:0;font-size:9px;line-height:1.5;padding:6px 8px;top:-30px;text-transform:uppercase;box-shadow:3px 3px 0 #111}
+body.pixel .backs i{border-radius:0;border:2px solid #111;background:repeating-linear-gradient(45deg,#c1123f,#c1123f 3px,#ff2e63 3px,#ff2e63 6px)}
+body.pixel .dealer{border-radius:0;background:#ffd400;color:#111;border:2px solid #111;width:20px;height:20px;font:8px/16px "Press Start 2P",monospace;text-align:center}
+body.pixel .card{font-family:inherit;background:#fff;border:4px solid #111;border-radius:0;box-shadow:4px 4px 0 #111;color:#111}
+body.pixel .card.r{color:#ff2e63}
+body.pixel .card b{font-size:16px;top:8px;left:8px}body.pixel .card i{font-size:14px;top:30px;left:9px}body.pixel .card span{font-size:34px;right:8px;bottom:8px}
+body.pixel .card.sm b{font-size:11px;top:5px;left:5px}body.pixel .card.sm i{font-size:10px;top:19px;left:6px}body.pixel .card.sm span{font-size:22px;right:5px;bottom:5px}
+body.pixel .bower{background:repeating-linear-gradient(135deg,#fff 0 6px,#fff3a0 6px 12px)}
+body.pixel #hand .card.hint{box-shadow:0 0 0 4px #ffd400,4px 4px 0 4px #111}
+body.pixel #hand .card.dim{filter:brightness(.5)}
+body.pixel #msg{background:#111;color:#ffd400;border:3px solid #fff;border-radius:0;font-size:10px;line-height:1.5;text-transform:uppercase}
+body.pixel #ctl{background:#fff;color:#111;border:4px solid #111;border-radius:0;box-shadow:4px 4px 0 #111}
+body.pixel #ctl label{font-size:9px;text-transform:uppercase}
+body.pixel .ov{background:#1a1450e6}
+body.pixel .ov .box{background:#fff;color:#111;border:4px solid #111;border-radius:0;box-shadow:8px 8px 0 #ff2e63,16px 16px 0 #111;line-height:1.7;font-size:10px}
+body.pixel .ov h2{color:#111;font-size:18px;text-transform:uppercase;text-shadow:3px 3px 0 #ffd400}
+body.pixel #tip{background:#111;color:#fff;border:3px solid #ffd400;border-radius:0;font:9px/1.7 "Press Start 2P",monospace}body.pixel #tip b{color:#ffd400}
+body.pixel .menubtn{font-size:8px;padding:8px 10px}
+body.pixel .pair .c{border-radius:0;border:3px solid #111;font-family:inherit;font-size:9px}
+/* ---- balatro-style juice ---- */
+body.pixel::before{content:"";position:fixed;inset:-60%;z-index:-1;background:conic-gradient(from 0deg,#ff2e63,#1a1450,#00c2ff,#1a1450,#8cff3a,#1a1450,#ffd400,#1a1450,#ff2e63);filter:blur(50px) saturate(1.5);opacity:.9;animation:spin 30s linear infinite}
+body.pixel::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background:repeating-linear-gradient(0deg,#0000002e 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,transparent 55%,#000a 100%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.pixel{background-image:none;background-color:#120d3a}
+body.pixel .menu h1 span{display:inline-block;animation:wob 1.4s steps(4) infinite}
+@keyframes wob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-3deg)}75%{transform:translateY(2px) rotate(3deg)}}
+body.pixel #hand{bottom:10px}
+body.pixel #hand .card{margin:0 -10px;transform-origin:50% 230%;transform:translateY(var(--y,0)) rotate(var(--rot,0deg));animation:bob 3.4s ease-in-out var(--d,0s) infinite;transition:box-shadow .12s}
+@keyframes bob{0%,100%{transform:translateY(var(--y,0)) rotate(var(--rot,0deg))}50%{transform:translateY(calc(var(--y,0px) - 5px)) rotate(calc(var(--rot,0deg) + 1deg))}}
+body.pixel #hand .card.deal{animation:deal .5s cubic-bezier(.2,.9,.3,1.15) var(--dd,0ms) backwards,bob 3.4s ease-in-out calc(var(--dd,0ms) + .5s) infinite}
+@keyframes deal{from{transform:translate(0,-70vh) rotate(200deg) scale(.4);opacity:0}}
+body.pixel #hand .card.legal:hover{animation:none;z-index:6;box-shadow:calc(var(--sx,0)*1px) calc(var(--sy,10)*1px) 0 #111,0 0 0 4px #ffd400}
+body.pixel .card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;mix-blend-mode:color-dodge;background:linear-gradient(115deg,transparent 25%,#ff2e6377 40%,#ffd40077 47%,#8cff3a77 53%,#00c2ff77 60%,transparent 75%);background-size:260% 260%;background-position:calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%)}
+body.pixel #hand .card.legal:hover::after{opacity:1}
+body.pixel .card.bower::after{opacity:.85;animation:foil 2.2s steps(8) infinite}
+@keyframes foil{from{background-position:0% 0%}to{background-position:100% 100%}}
+body.pixel .tr{transform:translate(-50%,-50%) rotate(var(--r,0deg))}
+body.pixel .tr.f0{--fx:0px;--fy:260px}body.pixel .tr.f1{--fx:-300px;--fy:0px}body.pixel .tr.f2{--fx:0px;--fy:-240px}body.pixel .tr.f3{--fx:300px;--fy:0px}
+body.pixel .tr.new{animation:toss .3s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes toss{from{transform:translate(-50%,-50%) translate(var(--fx,0),var(--fy,0)) rotate(calc(var(--r,0deg)*4 - 25deg)) scale(1.4)}}
+body.pixel .ov .box{animation:pop .3s cubic-bezier(.2,1.7,.4,1)}
+@keyframes pop{from{transform:scale(.5) rotate(-6deg);opacity:0}}
+#app.shake{animation:shake .45s steps(8)}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(5px,3px)}}
+body.pixel .trk .big{animation:wob 2s steps(4) infinite}
+@media (prefers-reduced-motion:reduce){body.pixel *{animation:none!important}}
+/* ---------- minimal felt theme (poster style) ---------- */
+body.felt{background:#0e6a40;color:#e8efe9;font-family:"Bebas Neue","Arial Narrow",Impact,sans-serif;letter-spacing:.04em}
+body.felt::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#00000066 100%)}
+body.felt button,body.felt input,body.felt select{font-family:inherit}
+body.felt button{font-size:20px;letter-spacing:.08em;line-height:1;padding:10px 18px;background:transparent;color:#e8efe9;border:2px solid #e8efe9;border-radius:0;text-transform:uppercase;transition:background .12s,color .12s}
+body.felt button:hover{background:#e8efe9;color:#0e6a40}
+body.felt button.pri{background:#b3262d;border-color:#b3262d;color:#fff}body.felt button.pri:hover{background:#e8efe9;border-color:#e8efe9;color:#b3262d}
+body.felt .menu{background:transparent;border:0;border-radius:0;box-shadow:none;max-width:520px;margin:4vh 0 0 4vw;padding:0 0 20px;color:#e8efe9}
+body.felt .menu h1{font-size:clamp(72px,13vw,150px);line-height:.9;font-weight:400;color:#e8efe9;letter-spacing:.01em;margin:0 0 6px;text-shadow:none}
+body.felt .menu p.sub{font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-bottom:28px}
+body.felt .menu .modes{gap:12px}
+body.felt .menu .modes button{display:flex;align-items:center;gap:14px;font-size:26px;padding:14px 18px;text-align:left}
+body.felt .menu .modes button .ic{width:22px;height:22px}
+body.felt .menu .modes button:disabled{opacity:.35}
+body.felt .menu label{font-size:19px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #e8efe933;padding:4px 0}
+body.felt .menu select,body.felt input{background:transparent;color:#e8efe9;border:0;border-bottom:2px solid #e8efe9;border-radius:0;font-size:18px;padding:4px 2px}
+body.felt .menu select option{color:#111}
+body.felt input::placeholder{color:#e8efe988}
+body.felt .hud{background:transparent;border:0;border-radius:0;box-shadow:none;color:#e8efe9;font-size:18px;letter-spacing:.08em;text-transform:uppercase;line-height:1.35}
+body.felt .hud b{color:#e8b92d}
+body.felt #info{text-align:right}
+body.felt .trk{font-size:20px}body.felt .trk .big{font-size:64px;line-height:1}
+body.felt .pair .c{border-radius:3px;border:0;background:#f1ede0;font-family:Georgia,serif;font-size:11px}
+body.felt .pair .c .p{color:#cfc9b8}
+body.felt #coach{background:#0a5233e6;border-left:4px solid #e8b92d;text-transform:none;font-family:system-ui,sans-serif;font-size:13px;letter-spacing:0;line-height:1.5;padding:12px 14px}
+body.felt #coach b{color:#e8b92d}
+body.felt #tbl{background:transparent;border:0;box-shadow:none;border-radius:0;width:min(62vw,780px)}
+body.felt .seat{width:170px}
+body.felt .pxav{display:block;width:70px;height:70px;margin:0 auto 6px;border-radius:50%;background:#b3262d;box-shadow:6px 8px 14px #00000055;position:relative}
+body.felt .seat[data-v="1"] .pxav,body.felt .seat[data-v="3"] .pxav{background:#1e3fa6}
+body.felt .pxav svg{display:none}
+body.felt .pxav::after{content:attr(data-i);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;color:#f4f1e6}
+body.felt .pxav::before{content:"";position:absolute;inset:6px;border:2px dashed #f4f1e6aa;border-radius:50%}
+body.felt .seat .av,body.felt .seat .bd{display:none}
+body.felt .seat .nm{font-size:20px;letter-spacing:.1em;text-transform:uppercase;text-shadow:none;background:none;border:0;padding:0}
+body.felt .seat .nm span{font-family:system-ui,sans-serif;font-size:10px;letter-spacing:.05em;opacity:.65!important}
+body.felt .seat.turn .pxav{box-shadow:0 0 0 4px #f4f1e6,6px 8px 14px #00000055}
+body.felt .seat.turn .nm{color:#e8b92d}
+body.felt .seat .bub{background:#f4f1e6;color:#121212;border-radius:3px;font:700 12px system-ui,sans-serif;letter-spacing:0;text-transform:none;box-shadow:3px 4px 8px #0005}
+body.felt .backs i{border-radius:2px;border:0;background:repeating-linear-gradient(45deg,#8e1c23,#8e1c23 3px,#b3262d 3px,#b3262d 6px);box-shadow:2px 3px 5px #0005}
+body.felt .dealer{background:#e8b92d;color:#121212;border-radius:50%;font-size:12px;width:20px;height:20px;line-height:20px;text-align:center}
+body.felt .card{background:#f6f3e8;border:0;border-radius:6px;color:#121212;font-family:Georgia,"Times New Roman",serif;box-shadow:5px 8px 14px #00000066}
+body.felt .card.r{color:#b3262d}
+body.felt .card b{font-weight:700;font-size:26px;top:7px;left:9px}body.felt .card i{font-size:20px;top:34px;left:10px}body.felt .card span{font-size:46px;right:9px;bottom:6px}
+body.felt .card.sm b{font-size:17px;top:4px;left:6px}body.felt .card.sm i{font-size:13px;top:22px;left:7px}body.felt .card.sm span{font-size:28px;right:6px;bottom:4px}
+body.felt .bower{background:linear-gradient(115deg,#f6f3e8 40%,#f3dc8a 50%,#f6f3e8 60%)}
+body.felt #hand{bottom:10px}
+body.felt #hand .card{margin:0 -10px;transform-origin:50% 230%;transform:translateY(var(--y,0)) rotate(var(--rot,0deg));animation:bob 3.4s ease-in-out var(--d,0s) infinite}
+body.felt #hand .card.deal{animation:deal .5s cubic-bezier(.2,.9,.3,1.15) var(--dd,0ms) backwards,bob 3.4s ease-in-out calc(var(--dd,0ms) + .5s) infinite}
+body.felt #hand .card.legal:hover{animation:none;z-index:6;box-shadow:calc(var(--sx,0)*1px) calc(var(--sy,10)*1px) 18px #0008}
+body.felt #hand .card.dim{filter:brightness(.55)}
+body.felt #hand .card.hint{box-shadow:0 0 0 3px #e8b92d,5px 8px 14px #00000066}
+body.felt .tr{transform:translate(-50%,-50%) rotate(var(--r,0deg))}
+body.felt .tr.f0{--fx:0px;--fy:260px}body.felt .tr.f1{--fx:-300px;--fy:0px}body.felt .tr.f2{--fx:0px;--fy:-240px}body.felt .tr.f3{--fx:300px;--fy:0px}
+body.felt .tr.new{animation:toss .3s cubic-bezier(.2,.9,.3,1.1)}
+body.felt #msg{background:none;font-size:24px;letter-spacing:.14em;text-transform:uppercase;color:#e8efe9}
+body.felt #ctl{background:transparent;padding:0}
+body.felt #ctl label{font-size:18px;text-transform:uppercase}
+body.felt .ov{background:#0a5233ee}
+body.felt .ov .box{background:transparent;border:0;border-radius:0;color:#e8efe9;font-size:20px;letter-spacing:.06em}
+body.felt .ov h2{font-size:84px;font-weight:400;color:#e8efe9;line-height:1;letter-spacing:.02em}
+body.felt .ov p{font-family:system-ui,sans-serif;font-size:14px;letter-spacing:0;text-transform:none}
+body.felt .ov .box{animation:pop .3s cubic-bezier(.2,1.7,.4,1)}
+body.felt #tip{background:#0b0f0dee;border:0;border-left:3px solid #e8b92d;border-radius:0;font-family:system-ui,sans-serif;letter-spacing:0}
+body.felt .menubtn{font-size:15px;padding:6px 10px}
+body.felt .invite input{font-size:16px}
+body.felt #tbl .tr[style*="top:82%"]{font-family:system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+/* ---------- desk theme (oak, cutting mat, cork) — layered over felt ---------- */
+body.desk{background:#b98a5a;color:#fdf0e0;font-family:"Avenir Next","Futura","Montserrat","Helvetica Neue",Arial,sans-serif;font-weight:800;letter-spacing:-.005em}
+body.desk::after{background:radial-gradient(ellipse at 50% 45%,transparent 60%,#3a200a55 100%)}
+body.desk button{font-size:14px;font-weight:800;letter-spacing:.04em;border-radius:999px;border:2px solid #fdf0e0;padding:11px 20px}
+body.desk button:hover{background:#fdf0e0;color:#6b3a14}
+body.desk button.pri{background:#d9822b;border-color:#d9822b;color:#fff8ec}body.desk button.pri:hover{background:#fdf0e0;border-color:#fdf0e0;color:#b9631a}
+body.desk .menu{overflow-x:visible;padding-top:16px}body.desk .menu h1{white-space:nowrap;font-size:clamp(44px,7.4vw,104px);font-weight:900;letter-spacing:-.035em;line-height:.95;color:#fdf0e0;text-shadow:0 4px 18px #5a2e1033}
+body.desk .menu p.sub{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.95;max-width:360px;line-height:1.5}
+body.desk .menu .modes button{font-size:17px;border-radius:999px;padding:13px 22px}
+body.desk .menu label{font-size:13px;font-weight:800;letter-spacing:.04em;border-bottom:1px dotted #fdf0e099}
+body.desk .menu select,body.desk input{font-size:14px;font-weight:700;border-bottom:2px solid #fdf0e0}
+body.desk .hud{background:#ffffff1c;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #ffffff30;border-radius:3px;padding:12px 16px;font-size:13px;font-weight:800;letter-spacing:.02em}
+body.desk .hud b{color:#ffd9a0}
+body.desk .trk .big{font-size:52px;font-weight:900;letter-spacing:-.03em}
+body.desk #coach{background:#ffffff24;border:1px solid #ffffff30;border-radius:3px;font-weight:600;font-size:13px}
+body.desk #coach b{color:#ffd9a0}
+body.desk .pxav{background:#d9822b;box-shadow:5px 7px 12px #4a260a66}
+body.desk .seat[data-v="1"] .pxav,body.desk .seat[data-v="3"] .pxav{background:#2f2a26}
+body.desk .pxav::after{font-weight:900;font-size:34px}
+body.desk .seat .nm{font-size:14px;font-weight:800;letter-spacing:.04em}
+body.desk .seat.turn .nm{color:#ffd9a0}
+body.desk .card{background:#fff8ea;box-shadow:5px 8px 14px #4a260a66}body.desk .card.r{color:#c0392b}
+body.desk #msg{font-size:15px;font-weight:800;letter-spacing:.06em}
+body.desk .ov{background:#2c4a35ee}
+body.desk .ov h2{font-size:68px;font-weight:900;letter-spacing:-.03em}
+body.desk .ov p{font-weight:700}
+body.desk #tip{border-left-color:#d9822b;font-weight:600}
+body.desk .backs i{background:repeating-linear-gradient(45deg,#a9611f,#a9611f 3px,#d9822b 3px,#d9822b 6px)}
+body.desk .dealer{background:#d9822b;color:#fff8ec}
+/* ---------- desk: modern espresso pass ---------- */
+body.desk{background:#100904;color:#ffedd7;font-weight:700}
+body.desk::after{background:radial-gradient(ellipse at 50% 40%,transparent 35%,#100904cc 100%)}
+body.desk::before{content:"\25CF  EUCHRE'D  \00B7  4 PLAYERS  \00B7  1 TABLE";position:fixed;right:0;top:0;z-index:5;writing-mode:vertical-rl;background:#ffedd7;color:#2a1a0e;font:800 11px/1 "Avenir Next",Futura,Arial,sans-serif;letter-spacing:.14em;padding:22px 11px 22px;border-radius:0 0 0 14px;pointer-events:none}
+body.desk button{border-radius:48px;border:1.5px solid #ffedd766;background:#ffedd712;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#ffedd7;letter-spacing:.02em;text-transform:none;font-weight:700}
+body.desk button:hover{background:#ffedd7;color:#2a1a0e;border-color:#ffedd7}
+body.desk button.pri{background:#ffedd7;border-color:#ffedd7;color:#2a1a0e}body.desk button.pri:hover{background:#d9822b;border-color:#d9822b;color:#fff}
+body.desk .menu h1{font-weight:800;letter-spacing:-.045em;color:#ffedd7;text-shadow:none}
+body.desk .menu p.sub{text-transform:none;font-size:17px;letter-spacing:-.01em;font-weight:600;max-width:340px;opacity:.85}
+body.desk .menu .modes button{text-transform:none;font-size:17px}
+body.desk .menu .modes button:disabled{opacity:.4}
+body.desk .menu label{text-transform:none;font-size:14px;border-bottom:1px dotted #ffedd755;letter-spacing:0}
+body.desk .menu label:first-of-type::before,body.desk .hud .lbl::before{content:"[ "}
+body.desk .menu select,body.desk input{background:transparent;color:#ffedd7;border-bottom:1.5px solid #ffedd7aa}
+body.desk .menu select option{background:#2a1a0e;color:#ffedd7}
+body.desk .hud{background:#2a1a0e99;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #ffedd71f;border-radius:28px;padding:14px 20px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
+body.desk .hud b{color:#ffedd7;font-weight:800}
+body.desk .trk .big{font-size:56px;font-weight:800;letter-spacing:-.04em}
+body.desk #coach{background:#2a1a0ecc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #ffedd71f;border-radius:28px;padding:16px 20px;font-weight:500;font-size:13.5px;text-transform:none}
+body.desk #coach b{color:#e8a05a}
+body.desk .pxav{background:#e8a05a;box-shadow:0 10px 22px #0008}body.desk .pxav::before{border-color:#2a1a0e66}body.desk .pxav::after{color:#2a1a0e}
+body.desk .seat[data-v="1"] .pxav,body.desk .seat[data-v="3"] .pxav{background:#ffedd7}
+body.desk .seat .nm{text-transform:none;font-size:15px;letter-spacing:-.01em;font-weight:800}
+body.desk .seat.turn .pxav{box-shadow:0 0 0 3px #100904,0 0 0 6px #ffedd7,0 10px 22px #0008}
+body.desk .seat .bub{border-radius:18px;background:#ffedd7;color:#2a1a0e}
+body.desk .card{background:#ffedd7;border-radius:12px;box-shadow:0 14px 26px #000a}
+body.desk .card.r{color:#b8341f}
+body.desk #msg{text-transform:none;font-size:20px;font-weight:700;letter-spacing:-.01em;background:#2a1a0e99;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #ffedd71f;border-radius:48px;padding:8px 22px}
+body.desk .ov{background:#100904e6;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body.desk .ov h2{font-weight:800;letter-spacing:-.045em;font-size:96px}
+body.desk #tip{background:#2a1a0eee;border:1px solid #ffedd72a;border-radius:20px}
+body.desk .backs i{background:repeating-linear-gradient(45deg,#e8a05a,#e8a05a 3px,#c9803a 3px,#c9803a 6px)}
+body.desk .menu>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+body.desk .menu>*:nth-child(2){animation-delay:.08s}body.desk .menu>*:nth-child(3){animation-delay:.16s}body.desk .menu>*:nth-child(4){animation-delay:.24s}body.desk .menu>*:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+/* ---------- desk: original night-table look (final pass) ---------- */
+body.desk{background:#0b1020;color:#f2f4ff;font-weight:700}
+body.desk::before{content:none}
+body.desk::after{background:radial-gradient(ellipse at 50% 45%,transparent 45%,#05070fcc 100%)}
+body.desk button{border-color:#f2f4ff44;background:#f2f4ff14;color:#f2f4ff}
+body.desk button:hover{background:#f2f4ff;color:#0b1020;border-color:#f2f4ff}
+body.desk button.pri{background:#ff6b57;border-color:#ff6b57;color:#fff}body.desk button.pri:hover{background:#f2f4ff;border-color:#f2f4ff;color:#0b1020}
+body.desk .menu h1{background:linear-gradient(180deg,#fff 20%,#98a6ff 120%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.desk .menu label:first-of-type::before,body.desk .hud .lbl::before{content:none}
+body.desk .menu label{border-bottom:1px solid #f2f4ff1f}
+body.desk .menu select,body.desk input{color:#f2f4ff;border-bottom-color:#f2f4ff66}
+body.desk .menu select option{background:#141a33;color:#f2f4ff}
+body.desk .hud,body.desk #coach,body.desk #msg,body.desk #tip{background:#141a3399;border-color:#f2f4ff22}
+body.desk .hud b{color:#fff}
+body.desk #coach b{color:#ff8f7d}
+body.desk .pxav{background:#ff6b57;box-shadow:0 0 28px #ff6b5766}body.desk .pxav::after{color:#fff}body.desk .pxav::before{border-color:#ffffff66}
+body.desk .seat[data-v="1"] .pxav{background:#7c8cff;box-shadow:0 0 28px #7c8cff66}
+body.desk .seat[data-v="2"] .pxav,body.desk .seat[data-v="3"] .pxav{background:#3a4580;box-shadow:0 0 22px #0008}
+body.desk .seat.turn .pxav{box-shadow:0 0 0 3px #0b1020,0 0 0 6px #f2f4ff,0 0 34px #f2f4ff55}
+body.desk .seat .bub{background:#f2f4ff;color:#0b1020}
+body.desk .card{background:#f7f8ff;box-shadow:0 14px 28px #000b}body.desk .card.r{color:#e0383e}
+body.desk .ov{background:#070a16ea}
+body.desk .backs i{background:repeating-linear-gradient(45deg,#3b4690,#3b4690 3px,#5461c4 3px,#5461c4 6px)}
+body.desk .dealer{background:#5eead4;color:#06201c}
+@media (prefers-reduced-motion:reduce){body.felt *{animation:none!important}}
+</style></head><body><div id="app"></div><div id="tip"></div>
+<script>/*PEERJS*/</script>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/* ---------- sound: synthesized, no audio files ---------- */
+const SFX=(()=>{let ctx=null,mus=null,step=0;
+ const AC=()=>{if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ctx=new C()}catch(e){return null}return ctx};
+ const ok=()=>cfg.sound!==false;
+ function tone(f,d,type='square',v=.06,at=0,f2){const c=AC();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+ function noise(d,v=.08,at=0){const c=AC();if(!c)return;const t=c.currentTime+at,n=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1200;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
+ const seq=(notes,d,type,v,gap)=>notes.forEach((f,i)=>tone(f,d,type,v,i*gap));
+ const S=fn=>(...a)=>{if(ok())try{fn(...a)}catch(e){}};
+ const scale=[262,294,330,392,440,523,588,660];
+ return{
+  click:S(()=>tone(660,.05,'square',.04)),
+  turn:S(()=>{tone(880,.06,'square',.035);tone(1320,.09,'square',.035,.07)}),
+  deal:S(()=>{for(let i=0;i<5;i++)noise(.05,.06,i*.07)}),
+  play:S(()=>{noise(.07,.09);tone(190,.08,'triangle',.1,0,90)}),
+  pass:S(()=>tone(320,.1,'square',.04,0,200)),
+  order:S(()=>seq([440,554,659],.08,'square',.05,.07)),
+  farmer:S(()=>seq([392,523,392,659,784],.09,'square',.05,.07)),
+  trick:S(w=>w?seq([523,659,784],.09,'square',.05,.06):seq([262,220],.12,'triangle',.07,.08)),
+  point:S(()=>seq([523,659,784,1047],.1,'square',.05,.08)),
+  euchre:S(()=>{seq([392,330,262,196],.16,'sawtooth',.05,.12);noise(.35,.1,.1)}),
+  over:S(w=>w?seq([523,523,523,659,784,1047],.14,'square',.06,.12):seq([392,349,330,262],.22,'triangle',.08,.2)),
+  music:on=>{if(on&&ok()&&!mus){mus=setInterval(()=>{if(!ok()||!cfg.music)return;const i=step++;tone(scale[(i*3+(i>>3))%8]*(i%16<8?1:.75),.18,'square',.016);if(i%2===0)tone([65,65,98,87][(i>>1)%4],.4,'triangle',.05)},230)}
+   else if(!on&&mus){clearInterval(mus);mus=null}},
+  wake:()=>{const c=AC();if(c&&c.state==='suspended')c.resume()}}})();
+function toggleSound(){set('sound',cfg.sound===false);render()}
+const SYM={S:'♠',H:'♥',D:'♦',C:'♣'},NAMES={S:'Spades',H:'Hearts',D:'Diamonds',C:'Clubs'};
+const GLYPH={S:['...x...','..xxx..','.xxxxx.','xxxxxxx','xxxxxxx','...x...','..xxx..'],H:['.xx.xx.','xxxxxxx','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'],D:['...x...','..xxx..','.xxxxx.','xxxxxxx','.xxxxx.','..xxx..','...x...'],C:['..xxx..','..xxx..','xxxxxxx','xxxxxxx','xx.x.xx','...x...','..xxx..'],
+ play:['xx.....','xxxx...','xxxxxx.','xxxxxxx','xxxxxx.','xxxx...','xx.....'],star:['...x...','...x...','xxxxxxx','.xxxxx.','..xxx..','.xx.xx.','.x...x.'],book:['.xxxxxx','xx...xx','xx.x.xx','xx.x.xx','xx...xx','xx.xxxx','.xxxxxx'],net:['......x','......x','....x.x','....x.x','..x.x.x','..x.x.x','x.x.x.x']};
+const icCache={};
+function ic(k){return icCache[k]||(icCache[k]=`<svg class="ic" viewBox="0 0 7 7">`+`<path d="`+GLYPH[k].map((r,y)=>(r.match(/x+/g)?[...r.matchAll(/x+/g)].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join(''):'')).join('')+`"/></svg>`)}
+const SPR={cap:{c:{o:'#111',S:'#ffd2a1',k:'#111',H:'#fff'},g:['..oooooo..','.oHHHHHHo.','oHHHHHHHHo','oooooooooo','oSkSSSSkSo','oSkSSSSkSo','oSSSSSSSSo','oSkSSSSkSo','.oSkkkkSo.','..oooooo..']},
+ smile:{c:{o:'#111',S:'#ffd2a1',k:'#111'},g:['..oooooo..','.oSSSSSSo.','oSSSSSSSSo','oSkSSSSkSo','oSkSSSSkSo','oSSSSSSSSo','oSkSSSSkSo','.oSkkkkSo.','..oSSSSo..','...oooo...']},
+ bot:{c:{o:'#111',S:'#c9d1d9',k:'#111',w:'#fff'},g:['....oo....','....SS....','.oooooooo.','oSSSSSSSSo','oSwwSSwwSo','oSwkSSwkSo','oSSSSSSSSo','oSkkkkkkSo','oSSSSSSSSo','.oooooooo.']},
+ cat:{c:{o:'#111',S:'#ffb347',k:'#111',w:'#fff'},g:['oo......oo','oSo....oSo','oSSSSSSSSo','oSSSSSSSSo','oSkkSSkkSo','oSkwSSkwSo','oSSSSSSSSo','oSSSkkSSSo','.oSSSSSSo.','..oooooo..']}};
+const SPRV=['cap','bot','smile','cat'],spriteCache={};
+function sprite(vi){const k=SPRV[vi];return spriteCache[k]||(spriteCache[k]=`<svg viewBox="0 0 10 10">`+SPR[k].g.map((r,y)=>[...r].map((ch,x)=>SPR[k].c[ch]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${SPR[k].c[ch]}"/>`:'').join('')).join('')+`</svg>`)}
+const is3d=()=>cfg.theme!=='pixel'&&cfg.theme!=='felt'&&cfg.theme!=='desk'&&cfg.view==='3d'&&!!window.S3;
+const SEATN=['You','Rook','Sam','Wren'],COL=['#ff2e63','#ffd400','#00c2ff','#8cff3a'];
+const POS=[[50,90],[8,44],[50,8],[92,44]];            // seat avatar positions (% of screen)
+const TPOS=[[50,70],[34,50],[50,28],[66,50]];          // trick card positions (% of table)
+const TEAMN=['Us','Them'];
+let MY=0,role='solo',humans=new Set([0]),peer=null,conn=null,lobby={},queue=[],netMsg='';
+const v=s=>(s-MY+4)%4,nm=s=>SEATN[v(s)];
+const red=(s,seat)=>Object.assign({},s,{hands:s.hands.map((h,i)=>i===seat?h:h.map(()=>({s:'?',r:'?'}))),kitty:[],seed:0});
+const send=m=>{if(conn&&conn.open)conn.send(m)};
+const DEF={mode:'play',opp:'intermediate',partner:'intermediate',stick:true,alone:true,farmer:'swap',target:10,tips:true,speed:700,view:'3d',theme:'desk',sound:true,music:false};
+let cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('euchreCfg')||'{}'));
+let st=null,disp=null,pending=null,busy=false,bub={},toastMsg='',hint=null,hintFor=null,aloneFlag=false,screen='menu',over=false;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
+const seatP=s=>is3d()?S3.pos(v(s)):(cfg.theme==='pixel'||cfg.theme==='felt'||cfg.theme==='desk'?[[11,80],[9,44],[50,14],[91,44]][v(s)]:POS[v(s)]);
+let seenTrick=new Set(),dealKey=null,dealT=0,shakeKey=null,soundKey=null,turnFor=null;
+const lvl=s=>s===2?cfg.partner:cfg.opp;
+const cname=c=>c.r+SYM[c.s];
+const rawS=c=>effSuit(c,st.trump)
+
+function startGame(mode){if(mode!=='online'){role='solo';MY=0;humans=new Set([0]);if(peer){peer.destroy();peer=conn=null}}cfg.mode=mode;if(mode==='practice')cfg.tips=true;localStorage.setItem('euchreCfg',JSON.stringify(cfg));
+  st=newGame({stickTheDealer:cfg.stick,allowAlone:cfg.alone,farmer:cfg.farmer,target:+cfg.target},Math.floor(Math.random()*1e9),Math.floor(Math.random()*4));
+  disp=pending=null;busy=false;bub={};over=false;screen='game';toastMsg='New game — '+nm(st.dealer)+' deals';if(role==='host')sendSync();loop()}
+function loop(){render();if(role==='guest'){drain();return}if(pending||busy||over||st.phase==='gameOver')return;
+  if(humans.has(st.turn))return;
+  const me=st.turn,s=st;setTimeout(()=>{if(st!==s||pending||busy)return;act(chooseAction(st,lvl(me)))},cfg.speed)}
+function say(seat,t,ms=1600){bub[seat]=t;setTimeout(()=>{if(bub[seat]===t){delete bub[seat];render()}},ms)}
+function desc(a){return a.t==='pass'?'Pass':a.t==='order'?'Order up '+SYM[st.upcard.s]+(a.alone?' (alone!)':''):a.t==='call'?'Call '+NAMES[a.suit]+(a.alone?' (alone!)':''):a.t==='farmer'?"Farmer's hand":a.card?cname(a.card):''}
+function act(a){if(role==='guest'){send({t:'action',a});return}const seat=st.turn,next=apply(st,a);if(role==='host')send({t:'step',a,seat,next:red(next,2)});present(st,next,a,seat)}
+function present(before,next,a,seat){toastMsg='';hint=null;if(a.t==='play'||a.t==='discard')SFX.play();else if(a.t==='pass')SFX.pass();else if(a.t==='farmer')SFX.farmer();else SFX.order();
+  if(a.t==='pass')say(seat,'Pass');
+  else if(a.t==='order')say(seat,'Order up'+(a.alone?' — alone!':'')+' ('+SYM[before.upcard.s]+')',2200);
+  else if(a.t==='call')say(seat,'I call '+NAMES[a.suit]+(a.alone?' — alone!':''),2200);
+  else if(a.t==='farmer'){say(seat,"Farmer's hand!",2200);toastMsg=nm(seat)+" shows a farmer's hand ("+(cfg.farmer==='swap'?'swaps with kitty':'redeal')+')'}
+  if(a.t==='pass'&&before.phase==='bid2'&&next.dealer!==before.dealer)toastMsg='Everyone passed — redeal';
+  if(a.t==='play'){const n=before.sitOut>=0?3:4;
+    if(before.trick.length===n-1){const shown=before.trick.concat({seat,card:a.card});
+      const led=effSuit(shown[0].card,before.trump);
+      const w=shown.reduce((b,p)=>power(p.card,before.trump,led)>power(b.card,before.trump,led)?p:b);
+      disp=Object.assign({},before,{trick:shown,hands:before.hands.map((h,i)=>i===seat?(h.some(c=>same(c,a.card))?h.filter(c=>!same(c,a.card)):h.slice(1)):h)});
+      toastMsg=nm(w.seat)+(w.seat===MY?' take':' takes')+' the trick';setTimeout(()=>SFX.trick(w.seat%2===MY%2),260);busy=true;render();
+      setTimeout(()=>{busy=false;disp=null;if(next.phase==='gameOver'||next.played.length===0){pending=next;render();drain()}else{st=next;loop()}},Math.max(900,cfg.speed*1.4));return}}
+  st=next;loop()}
+function cont(){if(role==='guest'){send({t:'cont'});return}doCont();if(role==='host')send({t:'cont'})}
+function doCont(){st=pending;pending=null;if(st.phase==='gameOver'){over=true;render();return}toastMsg=nm(st.dealer)+' deals';loop()}
+
+function legalSet(){return st.turn===MY?legalActions(st):[]}
+function cardTip(c,legal){if(!cfg.tips||!st.trump&&st.phase!=='play'&&false)return'';const t=st.trump;let x='';
+  if(t){if(c.r==='J'&&c.s===t)x='<b>Right bower</b> — jack of trump, the highest card in the game.';
+   else if(c.r==='J'&&c.s===SAME[t])x='<b>Left bower</b> — counts as '+NAMES[t]+' (trump), 2nd highest card.';
+   else if(c.s===t)x='<b>Trump</b> — beats every non-trump card.';
+   else x=c.r==='A'?'<b>Off-suit ace</b> — wins its suit unless someone trumps it.':'Off-suit card; loses to any trump.'}
+  else x='Your '+cname(c)+'.';
+  if(st.phase==='play'&&st.turn===MY){
+    if(!legal)return x+'<br><b>Can\'t play:</b> you must follow '+NAMES[effSuit(st.trick[0].card,t)]+'.';
+    if(st.trick.length){const led=effSuit(st.trick[0].card,t),best=st.trick.reduce((b,p)=>power(p.card,t,led)>power(b.card,t,led)?p:b),bp=power(best.card,t,led);
+      x+='<br>'+(best.seat===(MY+2)%4?'Partner is winning'+(power(c,t,led)>bp?' — overtaking wastes a good card.':' — play low.'):power(c,t,led)>bp?'<b>Would win</b> the trick right now.':'Can\'t beat the current winner.')}
+    else x+='<br>You lead — this sets the suit everyone must follow.'}
+  return x}
+function ptsTrack(score,red){const lap2=score>5,n=lap2?score-5:score;const pips=(k,off)=>Array.from({length:k},(_,i)=>`<span class="p ${i+off<n?'on':''}">■</span>`).join(' ');
+  return `<div class="pair"><div class="c two ${red?'red':'blk'}">2${red?'♥':'♠'}<br>${pips(2,0)}</div><div class="c three ${red?'red':'blk'}">3${red?'♥':'♠'}<br>${pips(3,2)}</div></div>${lap2?'<div style="font-size:10px;opacity:.7">flipped (6+)</div>':''}`}
+function strength(){if(!cfg.tips||st.turn!==MY)return'';const h=st.hands[MY];
+  if(st.phase==='bid1'){const t=st.upcard.s,v=st.dealer===MY?bestDrop(h.concat(st.upcard),t):handValue(h,t);return `Hand strength for <b>${SYM[t]}</b>: <b>${v.toFixed(1)}</b> (≈14+ is a good order-up${st.dealer===MY?', counting the card you pick up':st.dealer===(MY+2)%4?'; partner deals, so you get +2.5 help':'; opponent deals, so −3'}).`}
+  if(st.phase==='bid2'){return 'Strength by suit: '+SUITS.filter(s=>s!==st.upcard.s).map(s=>SYM[s]+' '+handValue(h,s).toFixed(1)).join(' · ')+' (≈12.5+ is callable).'+(st.opts.stickTheDealer&&st.dealer===MY?' You are stuck — you must call.':'')}
+  if(st.phase==='discard')return'Discard your weakest card — ideally a lone off-suit card to create a void, and never your trump.';
+  if(st.phase==='play')return st.trick.length?'Follow suit if you can. Win cheaply; let partner keep a winning trick.':'You lead. Makers: lead high trump, then aces. Defenders: lead off-suit aces.';return''}
+
+function render(){const app=$('#app');document.body.classList.toggle('v3d',is3d());document.body.classList.toggle('arcade',cfg.theme==='arcade');document.body.classList.toggle('pixel',cfg.theme==='pixel');document.body.classList.toggle('felt',cfg.theme==='felt'||cfg.theme==='desk');document.body.classList.toggle('desk',cfg.theme==='desk');if((cfg.theme==='felt'||cfg.theme==='desk')&&window.SF)SF.sync(st,screen==='game'?'game':'menu');
+  if(screen==='menu')return app.innerHTML=menuHTML();
+  if(screen==='lobby')return app.innerHTML=lobbyHTML();
+  const S=disp||st,sc=(pending||st).scores,me=0;
+  const legal=legalSet(),legalCards=legal.filter(a=>a.card).map(a=>a.card);
+  if(cfg.mode==='practice'&&st.turn===MY&&!pending&&!busy){if(hintFor!==st){hint=chooseAction(st,'expert');hintFor=st}}
+  else if(hintFor!==st){hint=hint&&hintFor===st?hint:null}
+  let h='';
+  // table + trick
+  h+=`<div id="tbl">`;
+  if(st.phase==='bid1'||st.phase==='bid2'){const up=st.upcard;h+=`<div class="tr" style="left:50%;top:48%">${st.phase==='bid1'?cardHTML(up,'sm'):'<div class="card sm" style="background:repeating-linear-gradient(45deg,#7a1f2b,#7a1f2b 4px,#a8323f 4px,#a8323f 8px)"></div>'}</div><div class="tr" style="left:50%;top:82%;font-size:12px;opacity:.8">${st.phase==='bid1'?'Turned up: '+cname(up):'Turned down ('+NAMES[up.s]+' barred)'}</div>`}
+  else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);h+=`<div class="tr f${vi} ${nw?'new':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg">${cardHTML(p.card,'sm')}</div>`}}
+  h+=`</div>`;
+  // seats
+  for(let s=0;s<4;s++){const out=S.sitOut===s,n=S.hands[s].length;
+    h+=`<div class="seat ${out?'out':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%;--c:${COL[v(s)]}" ${s!==MY?'':'data-tip="This is you."'}>
+     ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm">${nm(s)}${s!==MY&&cfg.tips&&!humans.has(s)?' <span style="opacity:.6">('+lvl(s)+')</span>':''}${st.dealer===s?'<span class="dealer" data-tip="Dealer: deals and picks up the turned card if it\'s ordered up.">D</span>':''}</div>
+     <div class="pxav" data-i="${nm(s)[0]}">${sprite(v(s))}</div><div class="av"></div><div class="bd"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},()=>'<i></i>').join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
+  // hand
+  const hand=S.hands[MY].slice().sort((a,b)=>{const t=st.trump;const ka=c=>(t?(effSuit(c,t)===t?-1:0):0)*10+SUITS.indexOf(effSuit(c,t)); return ka(a)-ka(b)||(t?power(b,t,effSuit(b,t))-power(a,t,effSuit(a,t)):ro(b)-ro(a))});
+  const humanActs=st.turn===MY&&!busy&&!pending&&!over&&st.phase!=='gameOver';
+  if(humanActs&&turnFor!==st){turnFor=st;SFX.turn()}
+  const canClick=humanActs&&(st.phase==='play'||st.phase==='discard');
+  const dk=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk){dealKey=dk;dealT=Date.now();SFX.deal()}const el=Date.now()-dealT,dealing=cfg.theme==='pixel'&&el<1100,hn=hand.length;
+  h+=`<div id="hand">`+hand.map((c,i)=>{const d=i-(hn-1)/2,sty=`--rot:${(d*5).toFixed(1)}deg;--y:${(d*d*2.5).toFixed(1)}px;--d:${(-i*.45).toFixed(2)}s;--dd:${i*70-(dealing?el:9999)}ms`;const ok=!canClick?false:st.phase==='discard'||legalCards.some(l=>same(l,c));
+    const hi=hint&&hintFor===st&&hint.card&&same(hint.card,c);
+    return cardHTML(c,'',`${canClick&&ok?'legal':''} ${canClick&&!ok?'dim':''} ${hi?'hint':''} ${st.trump&&c.r==='J'&&(c.s===st.trump||c.s===SAME[st.trump])?'bower':''} ${dealing?'deal':''}`,cfg.tips?cardTip(c,ok||!canClick):'',sty)}).join('')+`</div>`;
+  // HUD
+  const mk=st.maker>=0?`${nm(st.maker)} (${TEAMN[st.maker%2]})${st.alone?' — <b>ALONE</b>':''}`:'—';
+  h+=`<div id="score" class="hud"><div class="trk" data-tip="Us = you & Sam. First to ${st.opts.target}. Red cards count our points.">Us<div class="big">${sc[0]}</div>${ptsTrack(sc[0],true)}</div><div class="trk" data-tip="Them = Rook & Wren. Black cards count their points.">Them<div class="big">${sc[1]}</div>${ptsTrack(sc[1],false)}</div></div>`;
+  h+=`<div id="info" class="hud"><div data-tip="Trump: the suit that beats all others this hand. Jacks of trump color are the bowers.">Trump: <b style="color:#ffd35c;font-size:16px">${st.trump?SYM[st.trump]+' '+NAMES[st.trump]:'not chosen'}</b></div>${st.phase==='bid1'?'<div>Turned up: <b>'+cname(st.upcard)+'</b></div>':st.phase==='bid2'?'<div>'+NAMES[st.upcard.s]+' is barred</div>':''}<div>Maker: ${mk}</div><div data-tip="Makers need 3 of 5 tricks. Fewer = euchred: opponents score 2.">Tricks: Us ${st.tricks[0]} · Them ${st.tricks[1]}</div></div>`;
+  const coach=strength();
+  if(cfg.tips&&humanActs){h+=`<div id="coach" class="hud"><b>Coach</b><br>${coach}${hint&&hintFor===st?'<br><br><b>Suggestion:</b> '+desc(hint):''}${cfg.mode!=='practice'&&!(hint&&hintFor===st)?'<br><br><button onclick="getHint()">Hint</button>':''}</div>`}
+  if(toastMsg||busy)h+=`<div id="msg">${toastMsg}</div>`;
+  else if(!humanActs&&!pending&&!over)h+=`<div id="msg">${nm(st.turn)} is thinking…</div>`;
+  if(humanActs&&st.phase!=='play'&&st.phase!=='discard')h+=`<div id="msg">Your turn to ${st.phase==='bid1'?'bid':'name trump'}</div>`;
+  if(humanActs&&st.phase==='discard')h+=`<div id="msg">You picked up ${cname(st.upcard)} — click a card to discard</div>`;
+  h+=ctlHTML(humanActs);
+  h+=`<button class="menubtn" onclick="goMenu()">Menu</button><button class="menubtn" style="left:92px" onclick="toggleSound()">${cfg.sound===false?'Sound off':'Sound on'}</button>`;
+  if(pending){const r=pending.lastResult,mt=r.maker%2,w=r.team;
+    h+=`<div class="ov"><div class="box"><h2>${w===0?'We take it!':'They take it'}</h2><p>${TEAMN[mt]} made it with <b>${nm(r.maker)}</b>${r.alone?' (alone)':''}: ${r.makerTricks} tricks.<br>${w!==mt?'<b>EUCHRED!</b> ':''}<b>${TEAMN[w]} +${r.points}</b></p><p>Score — Us ${pending.scores[0]} · Them ${pending.scores[1]}</p><button class="pri" onclick="cont()">Continue</button></div></div>`}
+  if(over){const win=st.scores[0]>st.scores[1];h+=`<div class="ov"><div class="box"><h2>${win?'You win!':'They win'}</h2><p>Final: Us ${st.scores[0]} · Them ${st.scores[1]}</p>${role==='guest'?'<p>Waiting for the host to start another game…</p>':'<button class="pri" onclick="startGame(cfg.mode)">Play again</button>'} <button onclick="goMenu()">Menu</button></div></div>`}
+  if(netMsg)h+=`<div class="ov"><div class="box"><h2>Connection</h2><p>${netMsg}</p><button class="pri" onclick="cancelLobby()">Back to menu</button></div></div>`;
+  $('#app').innerHTML=h;if(is3d())S3.sync(S);
+  if(pending){const r=pending.lastResult,k=pending.scores+'|'+pending.dealer;
+    if(soundKey!==k){soundKey=k;if(r.team!==r.maker%2)SFX.euchre();else r.team===MY%2?SFX.point():SFX.trick(false)}
+    if(r.team!==r.maker%2&&shakeKey!==k){shakeKey=k;app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),480)}}
+  if(over&&soundKey!=='over'+st.scores){soundKey='over'+st.scores;SFX.over(st.scores[MY%2]>st.scores[1-MY%2])}
+  SFX.music(!!cfg.music&&screen==='game')}
+function cardHTML(c,size='',cls='',tip='',sty=''){return `<div class="card ${'HD'.includes(c.s)?'r':''} ${size} ${cls}" style="${sty}" data-s="${c.s}" data-r="${c.r}" data-tip="${esc(tip)}"><b>${c.r}</b><i>${cfg.theme==='felt'||cfg.theme==='desk'?SYM[c.s]:ic(c.s)}</i><span>${cfg.theme==='felt'||cfg.theme==='desk'?SYM[c.s]:ic(c.s)}</span></div>`}
+function ctlHTML(on){if(!on)return'';const L=legalActions(st),b=[];
+  const al=st.opts.allowAlone?`<label style="display:flex;align-items:center;gap:5px;font-size:13px" data-tip="Going alone: your partner sits out. Win all 5 tricks for 4 points; 3–4 tricks still gets 1."><input type="checkbox" ${aloneFlag?'checked':''} onchange="aloneFlag=this.checked"> Go alone</label>`:'';
+  if(st.phase==='bid1'){if(L.some(a=>a.t==='farmer'))b.push(`<button class="pri" onclick="act({t:'farmer'})" data-tip="All 9s and 10s: ${cfg.farmer==='swap'?'keep your 2 best and swap 3 cards with the kitty':'throw in and redeal'}.">Farmer's hand!</button>`);
+    b.push(`<button onclick="act({t:'pass'})" data-tip="Let the next player decide.">Pass</button>`,`<button class="pri" onclick="act({t:'order',alone:aloneFlag})" data-tip="Make ${NAMES[st.upcard.s]} trump. The dealer picks up the ${cname(st.upcard)}.">Order up ${SYM[st.upcard.s]}</button>`,al)}
+  else if(st.phase==='bid2'){if(L.some(a=>a.t==='pass'))b.push(`<button onclick="act({t:'pass'})">Pass</button>`);
+    for(const s of SUITS)if(s!==st.upcard.s)b.push(`<button class="pri" onclick="act({t:'call',suit:'${s}',alone:aloneFlag})">${SYM[s]} ${NAMES[s]}</button>`);b.push(al)}
+  return b.length?`<div id="ctl">${b.join('')}</div>`:''}
+function getHint(){hint=chooseAction(st,'expert');hintFor=st;render()}
+function goMenu(){screen='menu';render()}
+function cancelLobby(){if(peer)peer.destroy();peer=conn=null;role='solo';MY=0;humans=new Set([0]);netMsg='';queue=[];if(st&&screen==='game'){}st=role==='solo'&&screen==='lobby'?null:st;screen='menu';render()}
+function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" ${String(cfg[v])===String(k)?'selected':''}>${n}</option>`).join('');
+  const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
+  return `<div class="menu"><h1>${[..."EUCHRE'D"].map((c,i)=>`<span style="animation-delay:${i*.15}s">${c}</span>`).join('')}</h1><p class="sub">You &amp; a friend vs two bots — share a code &amp; play</p>
+  <div class="modes"><button class="pri" onclick="startGame('play')">${ic('play')}Play: you + AI partner vs 2 AI</button>
+  <button onclick="startGame('practice')">${ic('star')}Tooltips mode: coach + suggestions</button>
+  <button onclick="hostOnline()">${ic('net')}Host online: you + partner vs 2 AI</button>
+  <div style="display:flex;gap:8px"><input id="jc" placeholder="Partner's room code" maxlength=5 style="flex:1;padding:10px;border-radius:12px;text-transform:uppercase;font-size:16px"><button onclick="joinOnline($('#jc').value)">Join</button></div></div>
+  <label>Opponent difficulty<select onchange="set('opp',this.value)">${opt('opp',LV)}</select></label>
+  <label>Partner (AI) difficulty<select onchange="set('partner',this.value)">${opt('partner',LV)}</select></label>
+  <label>Stick the dealer<select onchange="set('stick',this.value==='true')">${opt('stick',[[true,'On'],[false,'Off (redeal)']])}</select></label>
+  <label>Allow going alone<select onchange="set('alone',this.value==='true')">${opt('alone',[[true,'On'],[false,'Off']])}</select></label>
+  <label>Farmer's hand<select onchange="set('farmer',this.value)">${opt('farmer',[['swap','Swap with kitty'],['redeal','Redeal'],['off','Off']])}</select></label>
+  <label>Play to<select onchange="set('target',+this.value)">${opt('target',[[5,'5'],[7,'7'],[10,'10']])}</select></label>
+  <label>Tooltips &amp; coach<select onchange="set('tips',this.value==='true')">${opt('tips',[[true,'On'],[false,'Off']])}</select></label>
+  <label>Look<select onchange="set('theme',this.value);render()">${opt('theme',[['desk','Night table'],['felt','Minimal felt'],['pixel','Pixel'],['arcade','Arcade 3D'],['cozy','Cozy room 3D']])}</select></label>
+  ${cfg.theme==='pixel'?'':`<label>View<select onchange="set('view',this.value);render()">${opt('view',[['3d','3D room'],['2d','2D table']])}</select></label>`}
+  <label>Sound effects<select onchange="set('sound',this.value==='true');SFX.click()">${opt('sound',[[true,'On'],[false,'Off']])}</select></label>
+  <label>Music<select onchange="set('music',this.value==='true')">${opt('music',[[false,'Off'],[true,'On']])}</select></label>
+  <label>AI speed<select onchange="set('speed',+this.value)">${opt('speed',[[1200,'Slow'],[700,'Normal'],[250,'Fast']])}</select></label>
+  ${st&&!over&&st.phase!=='gameOver'?'<button style="margin-top:12px" onclick="screen=\'game\';render()">Resume game</button>':''}</div>`}
+
+/* ---------- online (PeerJS, host-authoritative) ---------- */
+const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const randCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+function lobbyHTML(){return `<div class="menu"><h1>${lobby.guest?'Joining…':'Online game'}</h1>${lobby.code&&!lobby.guest?`<p class="sub">Tell your partner this room code:</p><div style="font:900 52px monospace;letter-spacing:10px;color:#ff3b4e;margin:10px 0">${lobby.code}</div>${location.protocol.startsWith('http')?`<p class="sub">Or send this link:</p><div class="invite"><input readonly value="${inviteURL()}" onclick="this.select()"><button onclick="copyInvite(this)">Copy</button></div>`:''}`:''}<p class="sub">${lobby.status}</p><button onclick="cancelLobby()">Cancel</button></div>`}
+function inviteURL(){return location.origin+location.pathname+'?room='+lobby.code}
+function copyInvite(b){navigator.clipboard&&navigator.clipboard.writeText(inviteURL()).then(()=>{b.textContent='Copied!'})}
+function sendSync(){if(conn&&conn.open)conn.send({t:'sync',st:red(st,2),pending:pending?red(pending,2):null})}
+function hostOnline(){if(typeof Peer==='undefined'){alert('Online play library failed to load.');return}
+  role='host';MY=0;humans=new Set([0]);st=null;screen='lobby';lobby={status:'Connecting to the lobby server…'};render();mkPeer(0)}
+function mkPeer(tries){const code=randCode();peer=new Peer('euchre-'+code);
+  peer.on('open',()=>{lobby.code=code;lobby.status='Waiting for your partner to join…';render()});
+  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<5)return mkPeer(tries+1);lobby.status='Error: '+e.type;render()});
+  peer.on('connection',c=>{if(conn&&conn.open){c.on('open',()=>{c.send({t:'full'});c.close()});return}hookHost(c)})}
+function hookHost(c){c.on('open',()=>{conn=c;humans.add(2);
+    if(st&&!over&&st.phase!=='gameOver'){toastMsg='Partner reconnected';sendSync();loop()}else startGame('online')});
+  c.on('data',m=>{if(m.t==='action'&&st&&st.turn===2&&!busy&&!pending&&!over){try{act(m.a)}catch(e){}}
+    else if(m.t==='cont'&&pending){doCont();send({t:'cont'})}});
+  c.on('close',()=>{if(conn===c){conn=null;humans.delete(2);if(screen==='game'||st){toastMsg='Partner disconnected — an AI is covering their seat (they can rejoin with the code)';loop()}}})}
+function joinOnline(code){code=(code||'').toUpperCase().trim();if(code.length!==5)return;
+  if(typeof Peer==='undefined'){alert('Online play library failed to load.');return}
+  role='guest';MY=2;humans=new Set();st=null;queue=[];pending=disp=null;busy=false;over=false;netMsg='';screen='lobby';lobby={guest:true,code,status:'Connecting…'};render();
+  peer=new Peer();
+  peer.on('error',e=>{lobby.status=e.type==='peer-unavailable'?'No game found with code '+code+'.':'Error: '+e.type;render()});
+  peer.on('open',()=>{conn=peer.connect('euchre-'+code,{reliable:true});
+    conn.on('open',()=>{lobby.status='Connected — waiting for the host to deal…';render()});
+    conn.on('data',onMsg);
+    conn.on('close',()=>{netMsg=st?'The host disconnected.':'Could not connect.';render()})})}
+function onMsg(m){if(m.t==='full'){netMsg='That room already has a partner.';render();return}
+  if(m.t==='sync'){queue=[];st=m.st;pending=m.pending;disp=null;busy=false;over=false;hint=null;screen='game';
+    if(st.phase==='gameOver'&&!pending)over=true;loop();return}
+  queue.push(m);drain()}
+function drain(){while(queue.length&&!busy){const m=queue[0];
+    if(m.t==='step'&&!pending){queue.shift();present(st,m.next,m.a,m.seat);if(busy||pending)return}
+    else if(m.t==='cont'&&pending){queue.shift();doCont()}
+    else return}}
+
+function set(k,v){cfg[k]=v;localStorage.setItem('euchreCfg',JSON.stringify(cfg))}
+document.addEventListener('pointerdown',()=>SFX.wake());
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))SFX.click();const c=e.target.closest('#hand .card.legal');if(!c||!st||pending||busy)return;
+  const card={s:c.dataset.s,r:c.dataset.r};act(st.phase==='discard'?{t:'discard',card}:{t:'play',card})});
+const tip=$('#tip');
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');const txt=t&&t.dataset.tip;if(txt&&cfg.tips){tip.innerHTML=txt;tip.style.display='block'}else tip.style.display='none'});
+document.addEventListener('mousemove',e=>{const hc=e.target.closest&&e.target.closest('#hand .card');document.querySelectorAll('#hand .card').forEach(c=>{if(c!==hc)c.style.transform=''});if(hc&&hc.classList.contains('legal')){const r=hc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hc.style.setProperty('--mx',x+.5);hc.style.setProperty('--my',y+.5);hc.style.setProperty('--sx',(-x*14).toFixed(1));hc.style.setProperty('--sy',(10-y*8).toFixed(1));hc.style.transform=`translateY(-26px) scale(1.08) rotateY(${x*28}deg) rotateX(${-y*28}deg)`};tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY-tip.offsetHeight-14<0?e.clientY+18:e.clientY-tip.offsetHeight-14)+'px'});
+render();
+{const rc=new URLSearchParams(location.search).get('room');if(rc){history.replaceState(null,'',location.pathname);setTimeout(()=>joinOnline(rc),0)}}
+</script>
+<script>/*THREE*/</script>
+<script>/*SCENE*/</script>
+<script>/*FELT*/</script></body></html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Euchre'd — play with a friend</title>
+<meta name="description" content="Team up with a friend against two bots in Euchre'd. Share a code, deal, play.">
+<meta property="og:title" content="Euchre'd — play with a friend"><meta property="og:description" content="Share a game code, team up, and take on two bots in Euchre'd.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='22' height='28' rx='3' fill='%23fff' stroke='%23111' stroke-width='3'/%3E%3Ctext x='15' y='23' font-size='16' text-anchor='middle' fill='%23ff3b4e'%3E%E2%99%A5%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Bricolage";src:url(data:font/ttf;base64,/*FONT*/) format("truetype");font-weight:200 800}
+:root{--paper:#F7F5EF;--card:#fff;--ink:#1B1B1F;--ink2:#6B6B73;--line:#1B1B1F1f;--acc:#D9442A;--pill:999px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:500 15px/1.5 "Bricolage","Avenir Next",system-ui,sans-serif;font-variation-settings:"opsz" 14}
+#app{position:fixed;inset:0}
+button,input,select{font:inherit;color:inherit}
+button{font-weight:600;font-size:15px;line-height:1;border-radius:var(--pill);padding:12px 22px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;transition:background .15s,color .15s}
+button:hover{background:var(--ink);color:#fff}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.pri:hover{background:var(--ink);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=text],#jc{border:1.5px solid var(--ink);border-radius:var(--pill);padding:11px 18px;background:var(--card);text-transform:uppercase}
+input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:4px 2px;font-weight:600;cursor:pointer}
+/* menu */
+.orb{position:fixed;right:-8vmin;top:50%;width:58vmin;height:58vmin;margin-top:-29vmin;border-radius:50%;background:var(--acc);pointer-events:none}
+.orb::after{content:"";position:absolute;inset:-9vmin;border-radius:50%;border:1px solid #1b1b1f40}
+.menu{position:relative;z-index:1;max-width:520px;height:100%;overflow:auto;padding:7vh 5vw 40px 6vw}
+.menu h1{font:700 clamp(44px,8vw,64px)/1 "Bricolage";letter-spacing:-.035em;font-variation-settings:"opsz" 72;margin-bottom:6px}
+.menu p.sub{color:var(--ink2);margin-bottom:24px}
+.modes{display:grid;gap:10px;margin-bottom:24px}.modes>button{text-align:center}
+.modes>div{display:flex;gap:8px}.modes #jc{flex:1;min-width:0}
+.menu label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.menu .lab{font:600 11px/1 "Bricolage";letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:22px 0 4px}
+.menu .sec{margin-top:18px}
+.invite{display:grid;gap:12px;margin-top:20px}.invite .code{font:700 44px/1 "Bricolage";letter-spacing:.12em}
+/* table */
+#tbl{position:absolute;left:50%;top:44%;width:min(50vmin,400px);height:min(50vmin,400px);transform:translate(-50%,-50%);border-radius:50%;border:1px dashed #1b1b1f55}
+.tr{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
+.tr.new{animation:toss .24s var(--ease)}
+@keyframes toss{from{opacity:0;transform:translate(calc(-50% + var(--fx,0px)),calc(-50% + var(--fy,40px))) rotate(0)}}
+.tr.f0{--fy:140px}.tr.f1{--fx:-160px}.tr.f2{--fy:-140px}.tr.f3{--fx:160px}
+/* cards */
+.card{width:84px;height:118px;border-radius:9px;background:#fff;border:1px solid #1b1b1f40;position:relative;font:700 24px/1 "Bricolage";color:var(--ink);box-shadow:0 6px 14px -6px #1b1b1f66;flex:none;user-select:none}
+.card b{position:absolute;left:8px;top:7px;font-weight:700}
+.card i{position:absolute;left:8px;top:34px;font:normal 16px/1 Georgia,serif}
+.card span{position:absolute;right:7px;bottom:4px;font:normal 46px/1 Georgia,serif}
+.card.r{color:var(--acc)}
+.card.sm{width:62px;height:88px;font-size:19px}.card.sm b{left:6px;top:5px}.card.sm i{left:6px;top:26px;font-size:12px}.card.sm span{font-size:34px;right:5px;bottom:3px}
+.card.bower::after{content:"bower";position:absolute;left:0;right:0;bottom:-18px;text-align:center;font:600 10px/1 "Bricolage";letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+#hand{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:flex-end;z-index:3;padding-top:30px}
+#hand .card{margin:0 -12px;transform-origin:50% 220%;transform:translateY(var(--y,0)) rotate(var(--rot,0deg));transition:transform .18s var(--ease),box-shadow .18s;animation:deal .28s var(--ease) var(--dd,0ms) backwards}
+#hand .card.legal{cursor:pointer}
+#hand .card.legal:hover{transform:translateY(-16px) rotate(0);z-index:6;box-shadow:0 14px 22px -8px #1b1b1f88}
+#hand .card.dim{opacity:.38;box-shadow:none}
+#hand .card.hint{outline:2.5px solid var(--acc);outline-offset:3px}
+@keyframes deal{from{opacity:0;transform:translateY(-120px) rotate(0)}}
+/* seats */
+.seat{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:2;width:140px}
+.pxav{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:700 22px/1 "Bricolage";color:#fff;transition:box-shadow .2s}
+.pxav::after{content:attr(data-i)}
+.seat[data-v="1"] .pxav,.seat[data-v="3"] .pxav{background:var(--ink)}
+.seat.turn .pxav{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.seat.out{opacity:.4}
+.nm{font-weight:600;font-size:14px;display:flex;justify-content:center;align-items:center;gap:6px}
+.nm span{color:var(--ink2);font-size:11px;font-weight:500}
+.dealer{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--ink);font-size:0;display:inline-block}
+.backs{display:flex;justify-content:center;margin-top:6px}
+.backs i{width:16px;height:24px;border-radius:3px;background:var(--ink);margin-left:-6px;border:1px solid var(--paper)}
+.bub{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:var(--pill);padding:6px 14px;font-weight:600;font-size:13px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+/* hud */
+.hud{position:absolute;z-index:2}
+#score{left:16px;top:14px;display:flex;gap:18px}
+.trk{text-align:center;font:600 11px/1 "Bricolage";letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.trk .big{font:700 38px/1.05 "Bricolage";letter-spacing:-.03em;color:var(--ink);margin:4px 0 6px}
+.pair{display:flex;gap:6px;justify-content:center}
+.pair .c{width:38px;padding:4px 0;border-radius:6px;background:#fff;border:1px solid var(--line);font:700 12px/1.25 "Bricolage";letter-spacing:0;text-transform:none}
+.pair .c.red{color:var(--acc)}.pair .c.blk{color:var(--ink)}
+.pair .p{font-size:8px;color:#1b1b1f2e}.pair .p.on{color:currentColor}
+#info{right:16px;top:14px;text-align:right;font-size:13px;line-height:1.6;color:var(--ink2)}
+#info b{color:var(--ink);font-weight:700}
+#info .tr0{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);font:normal 24px/1 Georgia,serif;margin-bottom:6px}
+#info .tr0.r{color:var(--acc)}
+#coach{right:16px;bottom:16px;max-width:300px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+#coach>b:first-child{display:block;font:600 11px/1 "Bricolage";letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+#coach button{margin-top:6px;padding:8px 14px;font-size:13px}
+#msg{position:absolute;left:50%;bottom:206px;transform:translateX(-50%);z-index:4;background:var(--card);border:1px solid var(--line);border-radius:var(--pill);padding:9px 18px;font-weight:600;white-space:nowrap;animation:fade .2s}
+#ctl{position:absolute;left:50%;bottom:252px;transform:translateX(-50%);z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#ctl label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.menubtn{position:absolute;left:16px;bottom:16px;z-index:5;padding:8px 14px;font-size:13px}
+/* overlay */
+.ov{position:absolute;inset:0;z-index:10;background:#f7f5efe6;display:grid;place-items:center;animation:fade .2s}
+.ov .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 36px;text-align:center;max-width:420px;box-shadow:0 20px 50px -20px #1b1b1f55}
+.ov h2{font:700 32px/1.1 "Bricolage";letter-spacing:-.03em;margin-bottom:10px}
+.ov p{color:var(--ink2);margin-bottom:10px}.ov p b{color:var(--ink)}
+.ov button{margin:8px 4px 0}
+#tip{position:fixed;display:none;z-index:50;max-width:260px;background:var(--ink);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.4;pointer-events:none}
+.shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media (max-width:640px){.card{width:64px;height:90px;font-size:19px}.card i{top:27px;font-size:12px}.card span{font-size:34px}#hand .card{margin:0 -16px}.seat{width:100px}.orb{display:none}#coach{left:16px;right:16px;max-width:none;bottom:60px}#msg{bottom:150px}#ctl{bottom:190px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div><div id="tip"></div>
+<script>/*PEERJS*/</script>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/* ---------- sound: synthesized, no audio files ---------- */
+const SFX=(()=>{let ctx=null,mus=null,step=0;
+ const AC=()=>{if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ctx=new C()}catch(e){return null}return ctx};
+ const ok=()=>cfg.sound!==false;
+ function tone(f,d,type='square',v=.06,at=0,f2){const c=AC();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+ function noise(d,v=.08,at=0){const c=AC();if(!c)return;const t=c.currentTime+at,n=Math.max(1,Math.floor(c.sampleRate*d)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=1200;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
+ const seq=(notes,d,type,v,gap)=>notes.forEach((f,i)=>tone(f,d,type,v,i*gap));
+ const S=fn=>(...a)=>{if(ok())try{fn(...a)}catch(e){}};
+ const scale=[262,294,330,392,440,523,588,660];
+ return{
+  click:S(()=>tone(660,.05,'square',.04)),
+  turn:S(()=>{tone(880,.06,'square',.035);tone(1320,.09,'square',.035,.07)}),
+  deal:S(()=>{for(let i=0;i<5;i++)noise(.05,.06,i*.07)}),
+  play:S(()=>{noise(.07,.09);tone(190,.08,'triangle',.1,0,90)}),
+  pass:S(()=>tone(320,.1,'square',.04,0,200)),
+  order:S(()=>seq([440,554,659],.08,'square',.05,.07)),
+  farmer:S(()=>seq([392,523,392,659,784],.09,'square',.05,.07)),
+  trick:S(w=>w?seq([523,659,784],.09,'square',.05,.06):seq([262,220],.12,'triangle',.07,.08)),
+  point:S(()=>seq([523,659,784,1047],.1,'square',.05,.08)),
+  euchre:S(()=>{seq([392,330,262,196],.16,'sawtooth',.05,.12);noise(.35,.1,.1)}),
+  over:S(w=>w?seq([523,523,523,659,784,1047],.14,'square',.06,.12):seq([392,349,330,262],.22,'triangle',.08,.2)),
+  music:on=>{if(on&&ok()&&!mus){mus=setInterval(()=>{if(!ok()||!cfg.music)return;const i=step++;tone(scale[(i*3+(i>>3))%8]*(i%16<8?1:.75),.18,'square',.016);if(i%2===0)tone([65,65,98,87][(i>>1)%4],.4,'triangle',.05)},230)}
+   else if(!on&&mus){clearInterval(mus);mus=null}},
+  wake:()=>{const c=AC();if(c&&c.state==='suspended')c.resume()}}})();
+function toggleSound(){set('sound',cfg.sound===false);render()}
+const SYM={S:'♠',H:'♥',D:'♦',C:'♣'},NAMES={S:'Spades',H:'Hearts',D:'Diamonds',C:'Clubs'};
+const SEATN=['You','Rook','Sam','Wren'];
+const POS=[[50,90],[8,44],[50,8],[92,44]];            // seat avatar positions (% of screen)
+const TPOS=[[50,70],[34,50],[50,28],[66,50]];          // trick card positions (% of table)
+const TEAMN=['Us','Them'];
+let MY=0,role='solo',humans=new Set([0]),peer=null,conn=null,lobby={},queue=[],netMsg='';
+const v=s=>(s-MY+4)%4,nm=s=>SEATN[v(s)];
+const red=(s,seat)=>Object.assign({},s,{hands:s.hands.map((h,i)=>i===seat?h:h.map(()=>({s:'?',r:'?'}))),kitty:[],seed:0});
+const send=m=>{if(conn&&conn.open)conn.send(m)};
+const DEF={mode:'play',opp:'intermediate',partner:'intermediate',stick:true,alone:true,farmer:'swap',target:10,tips:true,speed:700,sound:true,music:false};
+let cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('euchreCfg')||'{}'));
+let st=null,disp=null,pending=null,busy=false,bub={},toastMsg='',hint=null,hintFor=null,aloneFlag=false,screen='menu',over=false;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
+const seatP=s=>[[9,82],[8,44],[50,12],[92,44]][v(s)];
+let seenTrick=new Set(),dealKey=null,dealT=0,shakeKey=null,soundKey=null,turnFor=null;
+const lvl=s=>s===2?cfg.partner:cfg.opp;
+const cname=c=>c.r+SYM[c.s];
+const rawS=c=>effSuit(c,st.trump)
+
+function startGame(mode){if(mode!=='online'){role='solo';MY=0;humans=new Set([0]);if(peer){peer.destroy();peer=conn=null}}cfg.mode=mode;if(mode==='practice')cfg.tips=true;localStorage.setItem('euchreCfg',JSON.stringify(cfg));
+  st=newGame({stickTheDealer:cfg.stick,allowAlone:cfg.alone,farmer:cfg.farmer,target:+cfg.target},Math.floor(Math.random()*1e9),Math.floor(Math.random()*4));
+  disp=pending=null;busy=false;bub={};over=false;screen='game';toastMsg='New game — '+nm(st.dealer)+' deals';if(role==='host')sendSync();loop()}
+function loop(){render();if(role==='guest'){drain();return}if(pending||busy||over||st.phase==='gameOver')return;
+  if(humans.has(st.turn))return;
+  const me=st.turn,s=st;setTimeout(()=>{if(st!==s||pending||busy)return;act(chooseAction(st,lvl(me)))},cfg.speed)}
+function say(seat,t,ms=1600){bub[seat]=t;setTimeout(()=>{if(bub[seat]===t){delete bub[seat];render()}},ms)}
+function desc(a){return a.t==='pass'?'Pass':a.t==='order'?'Order up '+SYM[st.upcard.s]+(a.alone?' (alone!)':''):a.t==='call'?'Call '+NAMES[a.suit]+(a.alone?' (alone!)':''):a.t==='farmer'?"Farmer's hand":a.card?cname(a.card):''}
+function act(a){if(role==='guest'){send({t:'action',a});return}const seat=st.turn,next=apply(st,a);if(role==='host')send({t:'step',a,seat,next:red(next,2)});present(st,next,a,seat)}
+function present(before,next,a,seat){toastMsg='';hint=null;if(a.t==='play'||a.t==='discard')SFX.play();else if(a.t==='pass')SFX.pass();else if(a.t==='farmer')SFX.farmer();else SFX.order();
+  if(a.t==='pass')say(seat,'Pass');
+  else if(a.t==='order')say(seat,'Order up'+(a.alone?' — alone!':'')+' ('+SYM[before.upcard.s]+')',2200);
+  else if(a.t==='call')say(seat,'I call '+NAMES[a.suit]+(a.alone?' — alone!':''),2200);
+  else if(a.t==='farmer'){say(seat,"Farmer's hand!",2200);toastMsg=nm(seat)+" shows a farmer's hand ("+(cfg.farmer==='swap'?'swaps with kitty':'redeal')+')'}
+  if(a.t==='pass'&&before.phase==='bid2'&&next.dealer!==before.dealer)toastMsg='Everyone passed — redeal';
+  if(a.t==='play'){const n=before.sitOut>=0?3:4;
+    if(before.trick.length===n-1){const shown=before.trick.concat({seat,card:a.card});
+      const led=effSuit(shown[0].card,before.trump);
+      const w=shown.reduce((b,p)=>power(p.card,before.trump,led)>power(b.card,before.trump,led)?p:b);
+      disp=Object.assign({},before,{trick:shown,hands:before.hands.map((h,i)=>i===seat?(h.some(c=>same(c,a.card))?h.filter(c=>!same(c,a.card)):h.slice(1)):h)});
+      toastMsg=nm(w.seat)+(w.seat===MY?' take':' takes')+' the trick';setTimeout(()=>SFX.trick(w.seat%2===MY%2),260);busy=true;render();
+      setTimeout(()=>{busy=false;disp=null;if(next.phase==='gameOver'||next.played.length===0){pending=next;render();drain()}else{st=next;loop()}},Math.max(900,cfg.speed*1.4));return}}
+  st=next;loop()}
+function cont(){if(role==='guest'){send({t:'cont'});return}doCont();if(role==='host')send({t:'cont'})}
+function doCont(){st=pending;pending=null;if(st.phase==='gameOver'){over=true;render();return}toastMsg=nm(st.dealer)+' deals';loop()}
+
+function legalSet(){return st.turn===MY?legalActions(st):[]}
+function cardTip(c,legal){if(!cfg.tips||!st.trump&&st.phase!=='play'&&false)return'';const t=st.trump;let x='';
+  if(t){if(c.r==='J'&&c.s===t)x='<b>Right bower</b> — jack of trump, the highest card in the game.';
+   else if(c.r==='J'&&c.s===SAME[t])x='<b>Left bower</b> — counts as '+NAMES[t]+' (trump), 2nd highest card.';
+   else if(c.s===t)x='<b>Trump</b> — beats every non-trump card.';
+   else x=c.r==='A'?'<b>Off-suit ace</b> — wins its suit unless someone trumps it.':'Off-suit card; loses to any trump.'}
+  else x='Your '+cname(c)+'.';
+  if(st.phase==='play'&&st.turn===MY){
+    if(!legal)return x+'<br><b>Can\'t play:</b> you must follow '+NAMES[effSuit(st.trick[0].card,t)]+'.';
+    if(st.trick.length){const led=effSuit(st.trick[0].card,t),best=st.trick.reduce((b,p)=>power(p.card,t,led)>power(b.card,t,led)?p:b),bp=power(best.card,t,led);
+      x+='<br>'+(best.seat===(MY+2)%4?'Partner is winning'+(power(c,t,led)>bp?' — overtaking wastes a good card.':' — play low.'):power(c,t,led)>bp?'<b>Would win</b> the trick right now.':'Can\'t beat the current winner.')}
+    else x+='<br>You lead — this sets the suit everyone must follow.'}
+  return x}
+function ptsTrack(score,red){const lap2=score>5,n=lap2?score-5:score;const pips=(k,off)=>Array.from({length:k},(_,i)=>`<span class="p ${i+off<n?'on':''}">■</span>`).join(' ');
+  return `<div class="pair"><div class="c two ${red?'red':'blk'}">2${red?'♥':'♠'}<br>${pips(2,0)}</div><div class="c three ${red?'red':'blk'}">3${red?'♥':'♠'}<br>${pips(3,2)}</div></div>${lap2?'<div style="font-size:10px;opacity:.7">flipped (6+)</div>':''}`}
+function strength(){if(!cfg.tips||st.turn!==MY)return'';const h=st.hands[MY];
+  if(st.phase==='bid1'){const t=st.upcard.s,v=st.dealer===MY?bestDrop(h.concat(st.upcard),t):handValue(h,t);return `Hand strength for <b>${SYM[t]}</b>: <b>${v.toFixed(1)}</b> (≈14+ is a good order-up${st.dealer===MY?', counting the card you pick up':st.dealer===(MY+2)%4?'; partner deals, so you get +2.5 help':'; opponent deals, so −3'}).`}
+  if(st.phase==='bid2'){return 'Strength by suit: '+SUITS.filter(s=>s!==st.upcard.s).map(s=>SYM[s]+' '+handValue(h,s).toFixed(1)).join(' · ')+' (≈12.5+ is callable).'+(st.opts.stickTheDealer&&st.dealer===MY?' You are stuck — you must call.':'')}
+  if(st.phase==='discard')return'Discard your weakest card — ideally a lone off-suit card to create a void, and never your trump.';
+  if(st.phase==='play')return st.trick.length?'Follow suit if you can. Win cheaply; let partner keep a winning trick.':'You lead. Makers: lead high trump, then aces. Defenders: lead off-suit aces.';return''}
+
+function render(){const app=$('#app');
+  if(screen==='menu')return app.innerHTML=menuHTML();
+  if(screen==='lobby')return app.innerHTML=lobbyHTML();
+  const S=disp||st,sc=(pending||st).scores,me=0;
+  const legal=legalSet(),legalCards=legal.filter(a=>a.card).map(a=>a.card);
+  if(cfg.mode==='practice'&&st.turn===MY&&!pending&&!busy){if(hintFor!==st){hint=chooseAction(st,'expert');hintFor=st}}
+  else if(hintFor!==st){hint=hint&&hintFor===st?hint:null}
+  let h='';
+  // table + trick
+  h+=`<div id="tbl">`;
+  if(st.phase==='bid1'||st.phase==='bid2'){const up=st.upcard;h+=`<div class="tr" style="left:50%;top:48%">${st.phase==='bid1'?cardHTML(up,'sm'):'<div class="card sm" style="background:var(--ink)"></div>'}</div><div class="tr" style="left:50%;top:82%;font-size:12px;opacity:.8">${st.phase==='bid1'?'Turned up: '+cname(up):'Turned down ('+NAMES[up.s]+' barred)'}</div>`}
+  else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);h+=`<div class="tr f${vi} ${nw?'new':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg">${cardHTML(p.card,'sm')}</div>`}}
+  h+=`</div>`;
+  // seats
+  for(let s=0;s<4;s++){const out=S.sitOut===s,n=S.hands[s].length;
+    h+=`<div class="seat ${out?'out':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" ${s!==MY?'':'data-tip="This is you."'}>
+     ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm">${nm(s)}${s!==MY&&cfg.tips&&!humans.has(s)?' <span style="opacity:.6">('+lvl(s)+')</span>':''}${st.dealer===s?'<span class="dealer" data-tip="Dealer: deals and picks up the turned card if it\'s ordered up.">D</span>':''}</div>
+     <div class="pxav" data-i="${nm(s)[0]}"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},()=>'<i></i>').join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
+  // hand
+  const hand=S.hands[MY].slice().sort((a,b)=>{const t=st.trump;const ka=c=>(t?(effSuit(c,t)===t?-1:0):0)*10+SUITS.indexOf(effSuit(c,t)); return ka(a)-ka(b)||(t?power(b,t,effSuit(b,t))-power(a,t,effSuit(a,t)):ro(b)-ro(a))});
+  const humanActs=st.turn===MY&&!busy&&!pending&&!over&&st.phase!=='gameOver';
+  if(humanActs&&turnFor!==st){turnFor=st;SFX.turn()}
+  const canClick=humanActs&&(st.phase==='play'||st.phase==='discard');
+  const dk=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk){dealKey=dk;dealT=Date.now();SFX.deal()}const el=Date.now()-dealT,dealing=el<700,hn=hand.length;
+  h+=`<div id="hand">`+hand.map((c,i)=>{const d=i-(hn-1)/2,sty=`--rot:${(d*5).toFixed(1)}deg;--y:${(d*d*2.5).toFixed(1)}px;--dd:${dealing?i*45:0}ms`;const ok=!canClick?false:st.phase==='discard'||legalCards.some(l=>same(l,c));
+    const hi=hint&&hintFor===st&&hint.card&&same(hint.card,c);
+    return cardHTML(c,'',`${canClick&&ok?'legal':''} ${canClick&&!ok?'dim':''} ${hi?'hint':''} ${st.trump&&c.r==='J'&&(c.s===st.trump||c.s===SAME[st.trump])?'bower':''} ${dealing?'deal':''}`,cfg.tips?cardTip(c,ok||!canClick):'',sty)}).join('')+`</div>`;
+  // HUD
+  const mk=st.maker>=0?`${nm(st.maker)} (${TEAMN[st.maker%2]})${st.alone?' — <b>ALONE</b>':''}`:'—';
+  h+=`<div id="score" class="hud"><div class="trk" data-tip="Us = you & Sam. First to ${st.opts.target}. Red cards count our points.">Us<div class="big">${sc[0]}</div>${ptsTrack(sc[0],true)}</div><div class="trk" data-tip="Them = Rook & Wren. Black cards count their points.">Them<div class="big">${sc[1]}</div>${ptsTrack(sc[1],false)}</div></div>`;
+  h+=`<div id="info" class="hud"><div data-tip="Trump: the suit that beats all others this hand. Jacks of trump color are the bowers.">${st.trump?`<div class="tr0 ${'HD'.includes(st.trump)?'r':''}">${SYM[st.trump]}</div><br>Trump: <b>${NAMES[st.trump]}</b>`:'Trump: <b>not chosen</b>'}</div>${st.phase==='bid1'?'<div>Turned up: <b>'+cname(st.upcard)+'</b></div>':st.phase==='bid2'?'<div>'+NAMES[st.upcard.s]+' is barred</div>':''}<div>Maker: ${mk}</div><div data-tip="Makers need 3 of 5 tricks. Fewer = euchred: opponents score 2.">Tricks: Us ${st.tricks[0]} · Them ${st.tricks[1]}</div></div>`;
+  const coach=strength();
+  if(cfg.tips&&humanActs){h+=`<div id="coach" class="hud"><b>Coach</b><br>${coach}${hint&&hintFor===st?'<br><br><b>Suggestion:</b> '+desc(hint):''}${cfg.mode!=='practice'&&!(hint&&hintFor===st)?'<br><br><button onclick="getHint()">Hint</button>':''}</div>`}
+  if(toastMsg||busy)h+=`<div id="msg">${toastMsg}</div>`;
+  else if(!humanActs&&!pending&&!over)h+=`<div id="msg">${nm(st.turn)} is thinking…</div>`;
+  if(humanActs&&st.phase!=='play'&&st.phase!=='discard')h+=`<div id="msg">Your turn to ${st.phase==='bid1'?'bid':'name trump'}</div>`;
+  if(humanActs&&st.phase==='discard')h+=`<div id="msg">You picked up ${cname(st.upcard)} — click a card to discard</div>`;
+  h+=ctlHTML(humanActs);
+  h+=`<button class="menubtn" onclick="goMenu()">Menu</button><button class="menubtn" style="left:84px" onclick="toggleSound()">${cfg.sound===false?'Sound off':'Sound on'}</button>`;
+  if(pending){const r=pending.lastResult,mt=r.maker%2,w=r.team;
+    h+=`<div class="ov"><div class="box"><h2>${w===0?'We take it!':'They take it'}</h2><p>${TEAMN[mt]} made it with <b>${nm(r.maker)}</b>${r.alone?' (alone)':''}: ${r.makerTricks} tricks.<br>${w!==mt?'<b>EUCHRED!</b> ':''}<b>${TEAMN[w]} +${r.points}</b></p><p>Score — Us ${pending.scores[0]} · Them ${pending.scores[1]}</p><button class="pri" onclick="cont()">Continue</button></div></div>`}
+  if(over){const win=st.scores[0]>st.scores[1];h+=`<div class="ov"><div class="box"><h2>${win?'You win!':'They win'}</h2><p>Final: Us ${st.scores[0]} · Them ${st.scores[1]}</p>${role==='guest'?'<p>Waiting for the host to start another game…</p>':'<button class="pri" onclick="startGame(cfg.mode)">Play again</button>'} <button onclick="goMenu()">Menu</button></div></div>`}
+  if(netMsg)h+=`<div class="ov"><div class="box"><h2>Connection</h2><p>${netMsg}</p><button class="pri" onclick="cancelLobby()">Back to menu</button></div></div>`;
+  $('#app').innerHTML=h;
+  if(pending){const r=pending.lastResult,k=pending.scores+'|'+pending.dealer;
+    if(soundKey!==k){soundKey=k;if(r.team!==r.maker%2)SFX.euchre();else r.team===MY%2?SFX.point():SFX.trick(false)}
+    if(r.team!==r.maker%2&&shakeKey!==k){shakeKey=k;app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),480)}}
+  if(over&&soundKey!=='over'+st.scores){soundKey='over'+st.scores;SFX.over(st.scores[MY%2]>st.scores[1-MY%2])}
+  SFX.music(!!cfg.music&&screen==='game')}
+function cardHTML(c,size='',cls='',tip='',sty=''){return `<div class="card ${'HD'.includes(c.s)?'r':''} ${size} ${cls}" style="${sty}" data-s="${c.s}" data-r="${c.r}" data-tip="${esc(tip)}"><b>${c.r}</b><i>${SYM[c.s]}</i><span>${SYM[c.s]}</span></div>`}
+function ctlHTML(on){if(!on)return'';const L=legalActions(st),b=[];
+  const al=st.opts.allowAlone?`<label style="display:flex;align-items:center;gap:5px;font-size:13px" data-tip="Going alone: your partner sits out. Win all 5 tricks for 4 points; 3–4 tricks still gets 1."><input type="checkbox" ${aloneFlag?'checked':''} onchange="aloneFlag=this.checked"> Go alone</label>`:'';
+  if(st.phase==='bid1'){if(L.some(a=>a.t==='farmer'))b.push(`<button class="pri" onclick="act({t:'farmer'})" data-tip="All 9s and 10s: ${cfg.farmer==='swap'?'keep your 2 best and swap 3 cards with the kitty':'throw in and redeal'}.">Farmer's hand!</button>`);
+    b.push(`<button onclick="act({t:'pass'})" data-tip="Let the next player decide.">Pass</button>`,`<button class="pri" onclick="act({t:'order',alone:aloneFlag})" data-tip="Make ${NAMES[st.upcard.s]} trump. The dealer picks up the ${cname(st.upcard)}.">Order up ${SYM[st.upcard.s]}</button>`,al)}
+  else if(st.phase==='bid2'){if(L.some(a=>a.t==='pass'))b.push(`<button onclick="act({t:'pass'})">Pass</button>`);
+    for(const s of SUITS)if(s!==st.upcard.s)b.push(`<button class="pri" onclick="act({t:'call',suit:'${s}',alone:aloneFlag})">${SYM[s]} ${NAMES[s]}</button>`);b.push(al)}
+  return b.length?`<div id="ctl">${b.join('')}</div>`:''}
+function getHint(){hint=chooseAction(st,'expert');hintFor=st;render()}
+function goMenu(){screen='menu';render()}
+function cancelLobby(){if(peer)peer.destroy();peer=conn=null;role='solo';MY=0;humans=new Set([0]);netMsg='';queue=[];if(st&&screen==='game'){}st=role==='solo'&&screen==='lobby'?null:st;screen='menu';render()}
+function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" ${String(cfg[v])===String(k)?'selected':''}>${n}</option>`).join('');
+  const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
+  return `<div class="orb"></div><div class="menu"><h1>Euchre'd</h1><p class="sub">You and a friend against two bots. Share a code to play online.</p>
+  <div class="modes"><button class="pri" onclick="startGame('play')">Play with an AI partner</button>
+  <button onclick="startGame('practice')">Tooltips mode</button>
+  <button onclick="hostOnline()">Host an online game</button>
+  <div style="display:flex;gap:8px"><input id="jc" type="text" placeholder="Room code" maxlength=5><button onclick="joinOnline($('#jc').value)">Join</button></div></div>
+  <div class="lab">Game</div><label>Opponent difficulty<select onchange="set('opp',this.value)">${opt('opp',LV)}</select></label>
+  <label>Partner (AI) difficulty<select onchange="set('partner',this.value)">${opt('partner',LV)}</select></label>
+  <label>Stick the dealer<select onchange="set('stick',this.value==='true')">${opt('stick',[[true,'On'],[false,'Off (redeal)']])}</select></label>
+  <label>Allow going alone<select onchange="set('alone',this.value==='true')">${opt('alone',[[true,'On'],[false,'Off']])}</select></label>
+  <label>Farmer's hand<select onchange="set('farmer',this.value)">${opt('farmer',[['swap','Swap with kitty'],['redeal','Redeal'],['off','Off']])}</select></label>
+  <label>Play to<select onchange="set('target',+this.value)">${opt('target',[[5,'5'],[7,'7'],[10,'10']])}</select></label>
+  <div class="lab">Help and sound</div><label>Tooltips &amp; coach<select onchange="set('tips',this.value==='true')">${opt('tips',[[true,'On'],[false,'Off']])}</select></label>
+  <label>Sound effects<select onchange="set('sound',this.value==='true');SFX.click()">${opt('sound',[[true,'On'],[false,'Off']])}</select></label>
+  <label>Music<select onchange="set('music',this.value==='true')">${opt('music',[[false,'Off'],[true,'On']])}</select></label>
+  <label>AI speed<select onchange="set('speed',+this.value)">${opt('speed',[[1200,'Slow'],[700,'Normal'],[250,'Fast']])}</select></label>
+  ${st&&!over&&st.phase!=='gameOver'?'<button style="margin-top:18px" onclick="screen=\'game\';render()">Resume game</button>':''}</div>`}
+
+/* ---------- online (PeerJS, host-authoritative) ---------- */
+const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const randCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+function lobbyHTML(){return `<div class="orb"></div><div class="menu"><h1>${lobby.guest?'Joining…':'Online game'}</h1>${lobby.code&&!lobby.guest?`<p class="sub">Tell your partner this room code:</p><div style="font:900 52px monospace;letter-spacing:10px;color:#ff3b4e;margin:10px 0">${lobby.code}</div>${location.protocol.startsWith('http')?`<p class="sub">Or send this link:</p><div class="invite"><input readonly value="${inviteURL()}" onclick="this.select()"><button onclick="copyInvite(this)">Copy</button></div>`:''}`:''}<p class="sub">${lobby.status}</p><button onclick="cancelLobby()">Cancel</button></div>`}
+function inviteURL(){return location.origin+location.pathname+'?room='+lobby.code}
+function copyInvite(b){navigator.clipboard&&navigator.clipboard.writeText(inviteURL()).then(()=>{b.textContent='Copied!'})}
+function sendSync(){if(conn&&conn.open)conn.send({t:'sync',st:red(st,2),pending:pending?red(pending,2):null})}
+function hostOnline(){if(typeof Peer==='undefined'){alert('Online play library failed to load.');return}
+  role='host';MY=0;humans=new Set([0]);st=null;screen='lobby';lobby={status:'Connecting to the lobby server…'};render();mkPeer(0)}
+function mkPeer(tries){const code=randCode();peer=new Peer('euchre-'+code);
+  peer.on('open',()=>{lobby.code=code;lobby.status='Waiting for your partner to join…';render()});
+  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<5)return mkPeer(tries+1);lobby.status='Error: '+e.type;render()});
+  peer.on('connection',c=>{if(conn&&conn.open){c.on('open',()=>{c.send({t:'full'});c.close()});return}hookHost(c)})}
+function hookHost(c){c.on('open',()=>{conn=c;humans.add(2);
+    if(st&&!over&&st.phase!=='gameOver'){toastMsg='Partner reconnected';sendSync();loop()}else startGame('online')});
+  c.on('data',m=>{if(m.t==='action'&&st&&st.turn===2&&!busy&&!pending&&!over){try{act(m.a)}catch(e){}}
+    else if(m.t==='cont'&&pending){doCont();send({t:'cont'})}});
+  c.on('close',()=>{if(conn===c){conn=null;humans.delete(2);if(screen==='game'||st){toastMsg='Partner disconnected — an AI is covering their seat (they can rejoin with the code)';loop()}}})}
+function joinOnline(code){code=(code||'').toUpperCase().trim();if(code.length!==5)return;
+  if(typeof Peer==='undefined'){alert('Online play library failed to load.');return}
+  role='guest';MY=2;humans=new Set();st=null;queue=[];pending=disp=null;busy=false;over=false;netMsg='';screen='lobby';lobby={guest:true,code,status:'Connecting…'};render();
+  peer=new Peer();
+  peer.on('error',e=>{lobby.status=e.type==='peer-unavailable'?'No game found with code '+code+'.':'Error: '+e.type;render()});
+  peer.on('open',()=>{conn=peer.connect('euchre-'+code,{reliable:true});
+    conn.on('open',()=>{lobby.status='Connected — waiting for the host to deal…';render()});
+    conn.on('data',onMsg);
+    conn.on('close',()=>{netMsg=st?'The host disconnected.':'Could not connect.';render()})})}
+function onMsg(m){if(m.t==='full'){netMsg='That room already has a partner.';render();return}
+  if(m.t==='sync'){queue=[];st=m.st;pending=m.pending;disp=null;busy=false;over=false;hint=null;screen='game';
+    if(st.phase==='gameOver'&&!pending)over=true;loop();return}
+  queue.push(m);drain()}
+function drain(){while(queue.length&&!busy){const m=queue[0];
+    if(m.t==='step'&&!pending){queue.shift();present(st,m.next,m.a,m.seat);if(busy||pending)return}
+    else if(m.t==='cont'&&pending){queue.shift();doCont()}
+    else return}}
+
+function set(k,v){cfg[k]=v;localStorage.setItem('euchreCfg',JSON.stringify(cfg))}
+document.addEventListener('pointerdown',()=>SFX.wake());
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))SFX.click();const c=e.target.closest('#hand .card.legal');if(!c||!st||pending||busy)return;
+  const card={s:c.dataset.s,r:c.dataset.r};act(st.phase==='discard'?{t:'discard',card}:{t:'play',card})});
+const tip=$('#tip');
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');const txt=t&&t.dataset.tip;if(txt&&cfg.tips){tip.innerHTML=txt;tip.style.display='block'}else tip.style.display='none'});
+document.addEventListener('mousemove',e=>{tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY-tip.offsetHeight-14<0?e.clientY+18:e.clientY-tip.offsetHeight-14)+'px'});
+render();
+{const rc=new URLSearchParams(location.search).get('room');if(rc){history.replaceState(null,'',location.pathname);setTimeout(()=>joinOnline(rc),0)}}
+</script>
+</body></html>
