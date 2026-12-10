@@ -51,7 +51,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .menu label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .menu .lab{font:600 11px/1 "Bricolage";letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:22px 0 4px}
 .menu .sec{margin-top:18px}
-.invite{display:grid;gap:10px;margin:12px 0 18px}.menu .code{font:700 48px/1 "Bricolage";letter-spacing:.14em;margin:14px 0 8px}.seats{margin:8px 0 18px}.seatrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.seatrow b{font-weight:600}
+.invite{display:grid;gap:10px;margin:12px 0 18px}.menu .code{font:700 48px/1 "Bricolage";letter-spacing:.14em;margin:14px 0 8px}.seats{margin:8px 0 18px}.seatrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.seatrow b{font-weight:600}.fillrow{display:flex;justify-content:space-between;padding:9px 0 16px;font-size:14px}.fillrow b{cursor:pointer;border-bottom:1.5px solid var(--ink);font-weight:600}button:disabled{opacity:.4;cursor:default}
 /* table */
 #tbl{translate:calc(var(--mx,0)*-12px) calc(var(--my,0)*-10px);transition:translate .5s var(--ease);position:absolute;left:50%;top:44%;width:min(50vmin,400px);height:min(50vmin,400px);transform:translate(-50%,-50%);border-radius:50%;border:1px dashed #1b1b1f55}
 .tr{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
@@ -278,7 +278,7 @@ function goMenu(){screen='menu';render()}
 function cancelLobby(){if(peer)peer.destroy();peer=conn=null;conns={};role='solo';MY=0;humans=new Set([0]);netMsg='';queue=[];st=screen==='lobby'?null:st;screen='menu';render()}
 function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" ${String(cfg[v])===String(k)?'selected':''}>${n}</option>`).join('');
   const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
-  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="lay l1"></div><div class="lay l2"></div><div class="lay l3"></div><div class="lay l4"></div><div class="menu"><h1>Euchre'd</h1><p class="sub">You and a friend against two bots. Share a code to play online.</p>
+  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="lay l1"></div><div class="lay l2"></div><div class="lay l3"></div><div class="lay l4"></div><div class="menu"><h1>Euchre'd</h1><p class="sub">Play 1 to 4 players. Bots fill any empty seat; friends join with a code.</p>
   <div class="modes"><button class="pri" onclick="startGame('play')">Play with an AI partner</button>
   <button onclick="startGame('practice')">Tooltips mode</button>
   <button onclick="hostOnline()">Host an online game</button>
@@ -299,9 +299,9 @@ function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" 
 const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const randCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
 function lobbyHTML(){const host=role==='host',n=humans.size,link=host&&lobby.code&&location.protocol.startsWith('http')?`<div class="invite"><input type="text" readonly value="${inviteURL()}" onclick="this.select()" style="text-transform:none"><button onclick="copyInvite(this)">Copy invite link</button></div>`:'';
-  const rows=(host||lobby.seated)?`<div class="seats">${[0,1,2,3].map(k=>`<div class="seatrow"><span>${nm(k)}</span><b>${humans.has(k)?(k===MY?'You':'Player'):'Bot'}</b></div>`).join('')}</div>`:'';
-  const go=host&&lobby.code?`<button class="pri" onclick="startGame('online')">${n===4?'Start game':'Start with '+n+' player'+(n>1?'s':'')+' and '+(4-n)+' bot'+(4-n===1?'':'s')}</button> `:'';
-  return `<div class="orb"></div><div class="menu"><h1>${lobby.guest?'Joining':'Online game'}</h1>${host&&lobby.code?`<p class="sub">Share this code. Up to 4 players; bots fill empty seats.</p><div class="code">${lobby.code}</div>${link}`:''}${rows}<p class="sub">${lobby.status}</p>${go}<button onclick="cancelLobby()">Cancel</button></div>`}
+  const rows=(host||lobby.seated)?`<div class="seats">${[0,1,2,3].map(k=>`<div class="seatrow"><span>${nm(k)}</span><b>${humans.has(k)?(k===MY?'You':'Player'):(cfg.fill===false?'Open':'Bot')}</b></div>`).join('')}</div>`:'';
+  const fill=cfg.fill!==false,go=host&&lobby.code?`<label class="fillrow"><span>Fill empty seats with bots</span><b onclick="cfg.fill=!(cfg.fill!==false);render()">${fill?'On':'Off'}</b></label><button class="pri" ${n<4&&!fill?'disabled':''} onclick="startGame('online')">${n===4?'Start game':n<4&&!fill?'Waiting for '+(4-n)+' more':'Start with '+n+' player'+(n>1?'s':'')+' and '+(4-n)+' bot'+(4-n===1?'':'s')}</button> `:'';
+  return `<div class="orb"></div><div class="menu"><h1>${lobby.guest?'Joining':'Online game'}</h1>${host&&lobby.code?`<p class="sub">Share this code. 1 to 4 players can join.</p><div class="code">${lobby.code}</div>${link}`:''}${rows}<p class="sub">${lobby.status}</p>${go}<button onclick="cancelLobby()">Cancel</button></div>`}
 function inviteURL(){return location.origin+location.pathname+'?room='+lobby.code}
 function copyInvite(b){navigator.clipboard&&navigator.clipboard.writeText(inviteURL()).then(()=>{b.textContent='Copied'})}
 const bc=f=>Object.keys(conns).forEach(k=>{const c=conns[k];if(c&&c.open)c.send(f(+k))});
