@@ -608,7 +608,8 @@ function render(){const app=$('#app');
   else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);const[fx,fy]=geo(vi,p.seat),[wx,wy]=busy&&winSeat>=0?(()=>{const q=pilePos(winSeat%2),W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400);return [Math.round(q[0]-(W/2-T/2+TPOS[vi][0]/100*T)),Math.round(q[1]-(H*.44-T/2+TPOS[vi][1]/100*T))]})():[0,0],sw=busy&&winSeat>=0&&S.trick.length>=(S.sitOut>=0?3:4);h+=`<div class="tr ${nw?'new':''} ${sw?'sw':''} ${sw&&p.seat===winSeat?'win':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg;--fx:${fx}px;--fy:${fy}px;--wx:${wx}px;--wy:${wy}px">${cardHTML(p.card,'sm')}</div>`}}
   h+=`</div>`;
   // seats
-  for(let s=0;s<4;s++){const out=S.sitOut===s,n=S.hands[s].length;
+  const dk9=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,el9=dealKey===dk9?Date.now()-dealT:0,plan9=el9<DEALMS?dealPlan(st.dealer):null;
+  for(let s=0;s<4;s++){const out=S.sitOut===s,n0=S.hands[s].length,n=plan9?Math.min(n0,plan9.filter(c=>c.to===s&&c.t+420<=el9).length):n0;
     h+=`<div class="seat ${out?'out':''} ${busy&&winSeat===s?'won':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" ${s!==MY?'':'data-tip="This is you."'}>
      ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm">${nm(s)}${s!==MY?(humans.has(s)?' <span>player</span>':cfg.tips?' <span>('+lvl(s)+')</span>':''):''}${st.dealer===s?'<span class="dtag">dealer</span>':''}</div>${st.dealer===s?'<div class="pile" data-tip="Dealer: deals, and picks up the turned card if it\'s ordered up."><i></i><i></i><i></i></div>':''}
      <div class="pxav" data-i="${nm(s)[0]}"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
@@ -617,7 +618,7 @@ function render(){const app=$('#app');
   {const dk1=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk1){dealKey=dk1;dealT=Date.now();pileSeat={};SFX.deal()}}
   if(dealT&&Date.now()-dealT<DEALMS){const el=Date.now()-dealT,W=innerWidth,H=innerHeight,dp=seatP(st.dealer),dxs=dp[0]/100*W,dys=st.dealer===MY?H-90:dp[1]/100*H;h+=`<div class="dflyw" style="left:${dxs.toFixed(0)}px;top:${dys.toFixed(0)}px">`;
     for(const c of dealPlan(st.dealer)){const tp=seatP(c.to),tx=Math.round(tp[0]/100*W-dxs),ty=Math.round((c.to===MY?H-90:tp[1]/100*H)-dys);h+=`<i style="--dx:${tx}px;--dy:${ty}px;animation-delay:${c.t-el}ms"></i>`}
-    h+=`</div>`;if(window.__dc!==dealT){window.__dc=dealT;setTimeout(render,DEALMS-el+30)}}
+    h+=`</div>`;if(window.__dc!==dealT){window.__dc=dealT;setTimeout(render,DEALMS-el+30);const T0=dealT;for(const c of dealPlan(st.dealer)){const w=c.t+450-el;if(w>0)setTimeout(()=>{if(dealT===T0&&screen==='game')render()},w)}}}
   // hand
   const hand=S.hands[MY].slice().sort((a,b)=>{const t=st.trump;const ka=c=>(t?(effSuit(c,t)===t?-1:0):0)*10+SUITS.indexOf(effSuit(c,t)); return ka(a)-ka(b)||(t?power(b,t,effSuit(b,t))-power(a,t,effSuit(a,t)):ro(b)-ro(a))});
   const humanActs=st.turn===MY&&!busy&&!pending&&!over&&st.phase!=='gameOver';
