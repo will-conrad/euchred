@@ -310,9 +310,8 @@ function ptsTrack(n,red){n=Math.max(0,Math.min(10,n));const W=34,H=48,col=red?'#
   const face=(c,x,y,up,rt)=>{const pips=c===2?[-13,13]:[-14,0,14];let o=`<g transform="translate(${x} ${y}) rotate(${rt||0})"><rect x="${-W/2}" y="${-H/2}" width="${W}" height="${H}" rx="4" fill="${up?'#fff':col}" stroke="${up?col:'#fff'}" stroke-width="${up?1.4:1.6}"/>`;
     if(up){o+=`<text x="${-W/2+4}" y="${-H/2+11}" font-size="10" font-weight="700" fill="${col}" font-family="Bricolage,sans-serif">${c}</text>`;pips.forEach(py=>o+=`<text x="2" y="${py+6}" font-size="15" text-anchor="middle" fill="${col}" font-family="Georgia,serif">${g}</text>`)}
     else o+=`<circle r="8" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>`;return o+'</g>'};
-  const T=[[['3',0,0,0],['2',1,1,0]],[['2',0,-7,1],['3',0,7,0]],[['3',-5,4,0,180],['2',5,-4,1]],[['2',-5,4,1],['3',5,-4,1]],[['2',0,-7,1],['3',0,7,1]],
-    [['3',-10,2,1,-26],['2',10,2,1,26]],[['2',0,-7,1],['3',0,7,0]],[['3',-5,4,0],['2',5,-4,1]],[['2',-5,4,0],['3',5,-4,1]],[['2',0,-7,1],['3',0,7,1]],[['2',-10,0,1],['3',10,0,1]]][n];
-  const rot=n>=6&&n<10?90:n===10?-8:0;
+  const T=[[['3',2,2,0],['2',-2,-2,0]],[['2',0,-10,1],['3',0,9.5,0]],[['3',2,2,0],['2',-2,-2,1]],[['2',2,2,0],['3',-2,-2,1]],[['2',0,-10,1],['3',0,9.5,1]],[['3',-17,2,0,-32],['2',17,2,0,32]],[['3',-17,2,0,-32],['2',17,2,1,32]],[['3',-17,2,0,-32],['2',17,2,1,32]],[['2',-17,2,0,-32],['3',17,2,1,32]],[['2',-17,2,1,-32],['3',17,2,1,32]],[['2',-12.5,-6.5,1],['3',12.5,6.5,1]]][n];
+  const rot=n===10?-8:0;
   return `<svg width="84" height="84" viewBox="-42 -42 84 84"><g class="sg" style="transform:rotate(${rot}deg)">${T.map(([c,x,y,u,r])=>face(+c,x,y,u,r)).join('')}</g></svg>`}
 function strength(){if(!cfg.tips||st.turn!==MY)return'';const h=st.hands[MY];
   if(st.phase==='bid1'){const t=st.upcard.s,v=st.dealer===MY?bestDrop(h.concat(st.upcard),t):handValue(h,t),adj=st.dealer===MY?0:st.dealer===(MY+2)%4?2.5:-3,tot=v+adj;return `Your ${SYM[t]} hand looks <b>${tot>=14?'strong: order it up':tot>=11?'borderline: playable if you like risk':'weak: pass'}</b>. ${st.dealer===MY?'You would pick up the card yourself.':st.dealer===(MY+2)%4?'Your partner would pick it up, which helps.':'An opponent would pick it up, which hurts.'}`}

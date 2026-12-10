@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Euchre'd score hand designer</title>
+<style>
+:root{--paper:#F7F5EF;--ink:#1B1B1F;--acc:#D9442A;--line:#e2ddd0;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Helvetica Neue",sans-serif}
+h1{font-size:22px;margin:0}header{padding:18px 20px 10px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header p{margin:0;color:#555;font-size:13px}
+button{font:600 13px system-ui;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:99px;padding:7px 14px;cursor:pointer}
+button:hover{background:#fff}button.on{background:var(--ink);color:#fff}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 20px 24px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{width:56px;border:1.5px solid var(--line);border-radius:10px;background:#fff;text-align:center;padding:3px 0 2px;cursor:pointer;font-size:11px;font-weight:700}
+.chip.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.chip svg{display:block;margin:0 auto;width:48px;height:48px}
+.stage{background:#fff;border:1px solid var(--line);border-radius:16px;touch-action:none;user-select:none;width:100%;max-width:560px;aspect-ratio:1;display:block}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}
+.panel h2{font-size:13px;margin:0;text-transform:uppercase;letter-spacing:.06em;color:#777}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row label{font-size:12px;color:#555;min-width:54px}input[type=range]{flex:1;min-width:100px}
+.num{width:58px;font:600 12px system-ui;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+textarea{width:100%;height:150px;font:11px/1.35 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:#faf9f5}
+.pv{display:flex;gap:14px;align-items:flex-end;background:var(--paper);border-radius:12px;padding:10px}
+.hint{font-size:12px;color:#777}
+.grp{display:flex;gap:6px;align-items:center}
+</style></head><body>
+<header><h1>Score hand designer</h1><p>Drag cards, flip them, rotate, swap which sits on top. Pick a score at the top. Copy the JSON when you like it.</p></header>
+<div class="wrap">
+ <div>
+  <div class="row" style="margin-bottom:10px">
+   <button id="tR" class="on">Us (red)</button><button id="tB">Them (black)</button>
+   <button id="grid">Grid: on</button>
+  </div>
+  <div class="strip" id="strip"></div>
+  <svg class="stage" id="stage" viewBox="-42 -42 84 84"></svg>
+ </div>
+ <div class="panel">
+  <h2>Selected card</h2>
+  <div class="row"><button id="flip">Flip</button><button id="front">Bring to front</button><button id="swap">Swap order</button></div>
+  <div class="row"><label>Rotate</label><input type="range" id="rot" min="-180" max="180" step="1"><input class="num" id="rotn" type="number"></div>
+  <div class="row"><label>X</label><input class="num" id="xn" type="number" step="0.5"><label style="min-width:30px">Y</label><input class="num" id="yn" type="number" step="0.5"></div>
+  <div class="row"><button data-n="-1,0">←</button><button data-n="1,0">→</button><button data-n="0,-1">↑</button><button data-n="0,1">↓</button><button data-r="-90">↺ 90</button><button data-r="90">↻ 90</button></div>
+  <h2>Whole hand</h2>
+  <div class="row"><label>Rotate</label><input type="range" id="grot" min="-180" max="180" step="1"><input class="num" id="grotn" type="number"></div>
+  <div class="row"><button id="reset">Reset this score</button><button id="allreset">Reset all</button></div>
+  <h2>Preview (real sizes)</h2>
+  <div class="pv" id="pv"></div>
+  <h2>JSON <span style="text-transform:none;letter-spacing:0;font-weight:400">(all 11 scores)</span></h2>
+  <textarea id="json" readonly></textarea>
+  <div class="row"><button class="pri" id="copy">Copy JSON</button><span class="hint" id="cmsg"></span></div>
+  <p class="hint">Format per card: [rank, x, y, faceUp(1/0), rotation]. Listed bottom to top. Group rotation is applied to the whole pair.</p>
+ </div>
+</div>
+<script>
+const W=34,H=48,DEF=[[['3',2,2,0],['2',-2,-2,0]],[['2',0,-10,1],['3',0,9.5,0]],[['3',2,2,0],['2',-2,-2,1]],[['2',2,2,0],['3',-2,-2,1]],[['2',0,-10,1],['3',0,9.5,1]],[['3',-17,2,0,-32],['2',17,2,0,32]],[['3',-17,2,0,-32],['2',17,2,1,32]],[['3',-17,2,0,-32],['2',17,2,1,32]],[['2',-17,2,0,-32],['3',17,2,1,32]],[['2',-17,2,1,-32],['3',17,2,1,32]],[['2',-12.5,-6.5,1],['3',12.5,6.5,1]]];
+const DROT=[0,0,0,0,0,0,0,0,0,0,-8];
+let red=true,sel=0,pick=0,grid=true,KEY='scorehands.v2';
+let D=JSON.parse(JSON.stringify(DEF)).map((h,i)=>({rot:DROT[i],c:h.map(([r,x,y,u,t])=>({r,x,y,u:u?1:0,t:t||0}))}));
+try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const col=()=>red?'#D9442A':'#1B1B1F',g=()=>red?'♥':'♠';
+function face(c,i,live){const cl=col(),pips=c.r==='2'?[-13,13]:[-14,0,14],up=c.u;
+ let o=`<g ${live?`data-i="${i}" style="cursor:grab"`:''} transform="translate(${c.x} ${c.y}) rotate(${c.t})"><rect x="${-W/2}" y="${-H/2}" width="${W}" height="${H}" rx="4" fill="${up?'#fff':cl}" stroke="${up?cl:'#fff'}" stroke-width="${up?1.4:1.6}"/>`;
+ if(up){o+=`<text x="${-W/2+4}" y="${-H/2+11}" font-size="10" font-weight="700" fill="${cl}" font-family="sans-serif">${c.r}</text>`;pips.forEach(py=>o+=`<text x="2" y="${py+6}" font-size="15" text-anchor="middle" fill="${cl}" font-family="Georgia,serif">${g()}</text>`)}
+ else o+=`<circle r="8" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>`;
+ if(live&&i===pick)o+=`<rect x="${-W/2-2}" y="${-H/2-2}" width="${W+4}" height="${H+4}" rx="6" fill="none" stroke="#2b7fff" stroke-width=".9" stroke-dasharray="2 1.5"/>`;
+ return o+'</g>'}
+const svgOf=(n,live,sz)=>{const d=D[n];return `<svg ${sz?`width="${sz}" height="${sz}"`:''} viewBox="-42 -42 84 84"><g style="transform:rotate(${d.rot}deg)">${d.c.map((c,i)=>face(c,i,live)).join('')}</g></svg>`};
+function gridSvg(){let s='';if(!grid)return s;for(let v=-40;v<=40;v+=10)s+=`<line x1="${v}" y1="-42" x2="${v}" y2="42" stroke="${v?'#eee':'#ddd'}" stroke-width=".25"/><line y1="${v}" x2="42" x1="-42" y2="${v}" stroke="${v?'#eee':'#ddd'}" stroke-width=".25"/>`;return s}
+const $=q=>document.querySelector(q);
+function draw(){
+ $('#stage').innerHTML=gridSvg()+svgOf(sel,true).replace(/^<svg[^>]*>|<\/svg>$/g,'');
+ $('#strip').innerHTML=D.map((_,n)=>`<div class="chip ${n===sel?'sel':''}" data-n="${n}">${svgOf(n,false)}${n}</div>`).join('');
+ $('#pv').innerHTML=[84,56,40].map(s=>svgOf(sel,false,s)).join('');
+ const c=D[sel].c[pick];$('#rot').value=c.t;$('#rotn').value=c.t;$('#xn').value=c.x;$('#yn').value=c.y;$('#grot').value=D[sel].rot;$('#grotn').value=D[sel].rot;
+ const out={};D.forEach((d,n)=>out[n]={group:d.rot,cards:d.c.map(c=>[c.r,c.x,c.y,c.u,c.t])});$('#json').value=JSON.stringify(out);save()}
+// drag
+let drag=null;const st=$('#stage');
+const pt=e=>{const r=st.getBoundingClientRect();return [(e.clientX-r.left)/r.width*84-42,(e.clientY-r.top)/r.height*84-42]};
+st.addEventListener('pointerdown',e=>{const gEl=e.target.closest('g[data-i]');if(!gEl)return;pick=+gEl.dataset.i;const p=pt(e),c=D[sel].c[pick];
+ const a=-D[sel].rot*Math.PI/180,rx=p[0]*Math.cos(a)-p[1]*Math.sin(a),ry=p[0]*Math.sin(a)+p[1]*Math.cos(a);
+ drag={ox:c.x-rx,oy:c.y-ry};st.setPointerCapture(e.pointerId);draw()});
+st.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),a=-D[sel].rot*Math.PI/180,rx=p[0]*Math.cos(a)-p[1]*Math.sin(a),ry=p[0]*Math.sin(a)+p[1]*Math.cos(a),c=D[sel].c[pick];
+ c.x=Math.round((rx+drag.ox)*2)/2;c.y=Math.round((ry+drag.oy)*2)/2;draw()});
+st.addEventListener('pointerup',()=>drag=null);
+st.addEventListener('dblclick',e=>{const gEl=e.target.closest('g[data-i]');if(!gEl)return;const c=D[sel].c[+gEl.dataset.i];c.u^=1;draw()});
+$('#strip').onclick=e=>{const c=e.target.closest('.chip');if(c){sel=+c.dataset.n;pick=Math.min(pick,D[sel].c.length-1);draw()}};
+const cur=()=>D[sel].c[pick];
+$('#flip').onclick=()=>{cur().u^=1;draw()};
+$('#front').onclick=()=>{const a=D[sel].c;const [c]=a.splice(pick,1);a.push(c);pick=a.length-1;draw()};
+$('#swap').onclick=()=>{const a=D[sel].c;a.reverse();pick=a.length-1-pick;draw()};
+$('#rot').oninput=e=>{cur().t=+e.target.value;draw()};$('#rotn').onchange=e=>{cur().t=+e.target.value||0;draw()};
+$('#xn').onchange=e=>{cur().x=+e.target.value||0;draw()};$('#yn').onchange=e=>{cur().y=+e.target.value||0;draw()};
+$('#grot').oninput=e=>{D[sel].rot=+e.target.value;draw()};$('#grotn').onchange=e=>{D[sel].rot=+e.target.value||0;draw()};
+document.querySelectorAll('[data-n]').forEach(b=>{if(b.tagName==='BUTTON')b.onclick=()=>{const[x,y]=b.dataset.n.split(',').map(Number);cur().x+=x*.5;cur().y+=y*.5;draw()}});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{let t=cur().t+ +b.dataset.r;if(t>180)t-=360;if(t<-180)t+=360;cur().t=t;draw()});
+$('#reset').onclick=()=>{D[sel]={rot:DROT[sel],c:DEF[sel].map(([r,x,y,u,t])=>({r,x,y,u:u?1:0,t:t||0}))};pick=0;draw()};
+$('#allreset').onclick=()=>{if(!confirm('Reset all 11 scores to the current game design?'))return;D=DEF.map((h,i)=>({rot:DROT[i],c:h.map(([r,x,y,u,t])=>({r,x,y,u:u?1:0,t:t||0}))}));pick=0;draw()};
+$('#tR').onclick=()=>{red=true;$('#tR').classList.add('on');$('#tB').classList.remove('on');draw()};
+$('#tB').onclick=()=>{red=false;$('#tB').classList.add('on');$('#tR').classList.remove('on');draw()};
+$('#grid').onclick=e=>{grid=!grid;e.target.textContent='Grid: '+(grid?'on':'off');draw()};
+$('#copy').onclick=async()=>{const t=$('#json').value;try{await navigator.clipboard.writeText(t)}catch(e){$('#json').select();document.execCommand('copy')}$('#cmsg').textContent='Copied';setTimeout(()=>$('#cmsg').textContent='',1500)};
+draw();
+</script></body></html>
