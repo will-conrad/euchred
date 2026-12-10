@@ -148,7 +148,7 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 @keyframes fade{from{opacity:0}}
 /* hud */
 .hud{position:absolute;z-index:2}
-#app.game{inset:auto;left:max(var(--sl),calc(50% - 620px));top:max(var(--st),calc(50% - 440px));width:min(calc(100vw - var(--sl) - var(--sr)),1240px);height:min(calc(100vh - var(--st) - var(--sb)),880px);height:min(calc(100dvh - var(--st) - var(--sb)),880px)}
+#app.game{inset:auto;left:max(var(--sl),calc(50% - 780px));top:max(var(--st),calc(50% - 500px));width:min(calc(100vw - var(--sl) - var(--sr)),1560px);height:min(calc(100vh - var(--st) - var(--sb)),1000px);height:min(calc(100dvh - var(--st) - var(--sb)),1000px)}
 #score{left:16px;top:14px;display:flex;gap:18px}
 .trk{text-align:center;font:600 14px/1 "Bricolage";color:var(--ink);cursor:default}
 .trk svg{display:block;margin:2px auto 0;overflow:visible}
@@ -613,7 +613,7 @@ const nm=s=>s===MY?'You':humans.has(s)?(names[s]||'Player '+(s+1)):'BOT '+'DABC'
 const ini=s=>humans.has(s)&&s!==MY?(names[s]||'P')[0].toUpperCase():s===MY?'Y':'DABC'[s];
 const red=(s,seat)=>Object.assign({},s,{hands:s.hands.map((h,i)=>i===seat?h:h.map(()=>({s:'?',r:'?'}))),kitty:[],seed:0});
 const send=m=>{if(conn&&conn.open)conn.send(m)};
-const DEF={mode:'play',opp:'intermediate',partner:'intermediate',stick:true,alone:true,farmer:'swap',target:10,tips:true,speed:700,sound:true,practice:false,name:''};
+const DEF={mode:'play',opp:'intermediate',partner:'intermediate',stick:true,alone:true,farmer:'swap',target:10,tips:true,speed:700,sound:false,practice:false,name:''};
 let cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('euchreCfg')||'{}'));
 let st=null,disp=null,pending=null,busy=false,bub={},toastMsg='',hint=null,hintFor=null,aloneFlag=false,screen='menu',over=false;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
@@ -625,7 +625,7 @@ function LAY(){const W=AW(),H=AH(),key=W+'x'+H;if(_layK===key)return _lay;_layK=
   const R=240*k,ext=2*R*.2164+.14*ch,step=Math.min(cw*.765,(W-2*pad-cw-ext)/(n-1)),ov=cw-step,handW=cw+(n-1)*step+ext,handL=(W-handW)/2,hf=26+ch+24;
   const sw=cmp?118:150,sh=short?84:port&&H<620?94:cmp?100:112,gap=cmp?8:30,beside=handL>=sw+gap,seatW=cmp?90:140;
   let me=beside?[Math.max(sw/2+2,handL-sw/2-gap),H-14-sh/2]:[sw/2+8,H-hf-sh/2-6];
-  let top,seatA,seatC,T=Math.min(Math.min(W,H)*(short?.42:.5),400),tcy=short?H*.52:H*.44,rctl=false,tb=0,ah=0;
+  let top,seatA,seatC,T=Math.min(Math.min(W,H)*(short?.42:.5),cmp?400:470),tcy=short?H*.52:H*.44,rctl=false,tb=0,ah=0;
   if(port){
     tb=84;ah=122;const handTop=H-hf,actTop=handTop-ah,dh=t=>.42*t+71,bs=14;
     T=Math.max(84,Math.min(W*.62,400,((actTop-tb-sh-bs-8)-71)/.42));
@@ -634,15 +634,15 @@ function LAY(){const W=AW(),H=AH(),key=W+'x'+H;if(_layK===key)return _lay;_layK=
     const xa=seatW/2+12,ctlH=W<360?132:100,ctlTop=H-hf-4-ctlH,yAC=Math.max(tb+10+sh/2,Math.min(tcy,ctlTop-(W<360?58:34)-sh/2));seatA=[xa,yAC];seatC=[W-xa,yAC];
     me=[34,handTop-8-30];
   }else{
-    top=[W/2,short?6+sh/2:H*.12];
+    top=[W/2,short?6+sh/2:H*(cmp?.12:.135)];
     rctl=short&&beside&&(W-8-(handL+handW+12))>=120;
     let yac=short?H*.54:H*.44,yc=rctl?Math.min(yac,H-18-150-sh/2-8):yac;yac=Math.min(yac,me[1]-sh/2-(sh/2+10));
-    const xa=cmp?56:Math.max(sw/2+8,W*.08);seatA=[xa,yac];seatC=[W-xa,yc];
+    const xa=cmp?56:Math.max(sw/2+8,W*.1);seatA=[xa,yac];seatC=[W-xa,yc];
   }
   const seats=[me,seatA,top,seatC].map(q=>[q[0]/W*100,q[1]/H*100]);
   const ctlBottom=port?(H-(tb?0:0)-(hf+ah-6)):hf+46;
   _lay={cmp,rctl,port,above:!beside,ch,cw,k,ov,hf,seats,sw,R,T,tcy,tb,
-    vars:{'--ch':ch+'px','--cw':cw+'px','--k':k.toFixed(3),'--ov':ov.toFixed(1)+'px','--T':T.toFixed(0)+'px','--tcy':tcy.toFixed(0)+'px','--ctlMax':(port?W-132:Math.max(180,W-2*(seatW+12)))+'px','--ctlB':(rctl?18:port?(hf+4):hf+46)+'px','--msgB':(port?(hf+4+84):hf+(short?18:12))+'px','--ctlL':rctl?(handL+handW+12)+'px':(beside||port)?'50%':(sw+16)+'px','--msgL':(beside||port)?'50%':(sw+16)+'px','--ctlR':(rctl||(!beside&&!port))?'8px':'auto','--msgR':(beside||port)?'auto':'8px','--ctlX':((beside||port)&&!rctl)?'translateX(-50%)':'none','--msgX':(beside||port)?'translateX(-50%)':'none'}};
+    vars:{'--ch':ch+'px','--cw':cw+'px','--k':k.toFixed(3),'--ov':ov.toFixed(1)+'px','--T':T.toFixed(0)+'px','--tcy':tcy.toFixed(0)+'px','--ctlMax':(port?W-132:Math.max(180,W-2*(seatW+12)))+'px','--ctlB':(rctl?18:port?(hf+4):hf+(cmp?46:64))+'px','--msgB':(port?(hf+4+84):hf+(short?18:cmp?12:20))+'px','--ctlL':rctl?(handL+handW+12)+'px':(beside||port)?'50%':(sw+16)+'px','--msgL':(beside||port)?'50%':(sw+16)+'px','--ctlR':(rctl||(!beside&&!port))?'8px':'auto','--msgR':(beside||port)?'auto':'8px','--ctlX':((beside||port)&&!rctl)?'translateX(-50%)':'none','--msgX':(beside||port)?'translateX(-50%)':'none'}};
   return _lay}
 function applyLay(){const a=document.getElementById('app');if(!a)return;const L=LAY();a.classList.toggle('cmp',L.cmp);a.classList.toggle('above',L.above);a.classList.toggle('short',AH()<520&&!L.port);a.classList.toggle('port',!!L.port);a.classList.toggle('rctl',!!L.rctl);for(const q in L.vars)a.style.setProperty(q,L.vars[q])}
 const seatP=s=>LAY().seats[v(s)];
