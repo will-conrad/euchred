@@ -21,11 +21,12 @@ input::placeholder{text-transform:none}
 input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
 select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:4px 2px;font-weight:600;cursor:pointer}
 /* menu */
-.orb{position:fixed;right:-8vmin;top:50%;width:58vmin;height:58vmin;margin-top:-29vmin;border-radius:50%;background:var(--acc);pointer-events:none;transform:translate(calc(var(--mx,0)*-22px),calc(var(--my,0)*-22px - var(--sy,0)*.18px));transition:transform .5s var(--ease)}
-.dot{position:fixed;border-radius:50%;pointer-events:none;transition:transform .6s var(--ease)}
-.dot.d1{right:30vw;top:14vh;width:11vmin;height:11vmin;border:1.5px solid var(--ink);transform:translate(calc(var(--mx,0)*40px),calc(var(--my,0)*40px - var(--sy,0)*.3px))}
-.dot.d2{right:12vw;bottom:12vh;width:3vmin;height:3vmin;background:var(--ink);transform:translate(calc(var(--mx,0)*-56px),calc(var(--my,0)*-56px - var(--sy,0)*.45px))}
-.dot.d3{right:44vw;bottom:22vh;width:5vmin;height:5vmin;background:var(--acc);opacity:.85;transform:translate(calc(var(--mx,0)*28px),calc(var(--my,0)*28px - var(--sy,0)*.25px))}
+.orb{position:fixed;right:-8vmin;top:50%;width:58vmin;height:58vmin;margin-top:-29vmin;border-radius:50%;background:var(--acc);pointer-events:none;will-change:transform;transform:translate(calc(var(--mx,0)*-22px + var(--p,0)*-18vmin),calc(var(--my,0)*-22px + var(--p,0)*8vmin)) scale(calc(1 - var(--p,0)*.45));transition:transform .5s var(--ease)}
+.dot{position:fixed;border-radius:50%;pointer-events:none;will-change:transform;transition:transform .6s var(--ease)}
+.dot.d1{right:30vw;top:14vh;width:11vmin;height:11vmin;border:1.5px solid var(--ink);transform:translate(calc(var(--mx,0)*40px + var(--p,0)*-14vw),calc(var(--my,0)*40px + var(--p,0)*34vh)) scale(calc(1 + var(--p,0)*1.6))}
+.dot.d2{right:12vw;bottom:12vh;width:3vmin;height:3vmin;background:var(--ink);transform:translate(calc(var(--mx,0)*-56px + var(--p,0)*-26vw),calc(var(--my,0)*-56px + var(--p,0)*-34vh)) scale(calc(1 + var(--p,0)*5))}
+.dot.d3{right:44vw;bottom:22vh;width:5vmin;height:5vmin;background:var(--acc);opacity:.85;transform:translate(calc(var(--mx,0)*28px + var(--p,0)*38vw),calc(var(--my,0)*28px + var(--p,0)*-20vh)) scale(calc(1 + var(--p,0)*3))}
+.menu>*{transition:opacity .5s var(--ease),transform .6s var(--ease)}.menu>.pre{opacity:0;transform:translateY(24px)}
 .menu label:hover{padding-left:6px;border-bottom-color:var(--ink)}
 .ch{transition:transform .25s var(--ease);display:inline-block;transform:translateY(110%) rotate(6deg);opacity:0;animation:chin .9s var(--ease) forwards;animation-delay:calc(var(--i)*55ms + 150ms)}
 .cw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em}
@@ -411,7 +412,11 @@ document.addEventListener('pointermove',e=>{if(holdKey&&!(e.target.closest&&e.ta
   const hc=e.target.closest&&e.target.closest('#hand .card');if(hc){const r=hc.getBoundingClientRect();hc.style.setProperty('--rx',(((e.clientX-r.left)/r.width-.5)*26).toFixed(1));hc.style.setProperty('--ry',((-((e.clientY-r.top)/r.height-.5))*14).toFixed(1))}});
 document.addEventListener('pointerdown',e=>{if(RM||screen==='game')return;const d=document.createElement('div');d.className='tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),800)});
 function splitTitle(m){const h=m.querySelector('h1');if(!h||h.dataset.sp)return;h.dataset.sp=1;let i=0;h.innerHTML=[...h.textContent].map(c=>c===' '?' ':`<span class="cw"><span class="ch" style="--i:${i++}">${c}</span></span>`).join('')}
-function menuFx(){}
+function menuFx(){const m=document.querySelector('.menu');if(!m)return;let raf=0;
+  const items=[...m.children].filter(e=>e.tagName!=='H1');
+  const upd=()=>{raf=0;const mx=m.scrollHeight-m.clientHeight;document.documentElement.style.setProperty('--p',mx>0?Math.min(1,m.scrollTop/mx).toFixed(3):0);
+    const vh=m.clientHeight;for(const e of items){e.classList.toggle('pre',e.getBoundingClientRect().top>vh*.96)}};
+  m.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});document.documentElement.style.setProperty('--p',0);upd()}
 render();
 {const rc=new URLSearchParams(location.search).get('room');if(rc){history.replaceState(null,'',location.pathname);setTimeout(()=>joinOnline(rc),0)}}
 </script>
