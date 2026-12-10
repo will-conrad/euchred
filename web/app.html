@@ -276,6 +276,7 @@ const red=(s,seat)=>Object.assign({},s,{hands:s.hands.map((h,i)=>i===seat?h:h.ma
 const send=m=>{if(conn&&conn.open)conn.send(m)};
 const DEF={mode:'play',opp:'intermediate',partner:'intermediate',stick:true,alone:true,farmer:'swap',target:10,tips:true,speed:700,sound:false,practice:false,name:''};
 let cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('euchreCfg')||'{}'));
+try{if(!localStorage.getItem('euchreSndOff')){cfg.sound=false;localStorage.setItem('euchreCfg',JSON.stringify(cfg));localStorage.setItem('euchreSndOff','1')}}catch(e){}
 let st=null,disp=null,pending=null,busy=false,bub={},toastMsg='',hint=null,hintFor=null,aloneFlag=false,screen='menu',over=false;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
 const AW=()=>document.getElementById('app').clientWidth,AH=()=>document.getElementById('app').clientHeight;
