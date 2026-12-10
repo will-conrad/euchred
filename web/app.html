@@ -66,6 +66,9 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 @keyframes ofly{0%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,calc(-50% - 26px)) scale(1.18) rotate(-4deg)}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5) rotate(18deg);opacity:.2}}
 .oflyw{position:absolute;z-index:6;width:0;height:0;pointer-events:none}.ofly{position:absolute;animation:ofly .8s cubic-bezier(.5,0,.3,1) both}
 .tr0.pop{animation:tpop .6s cubic-bezier(.2,1.4,.4,1)}@keyframes tpop{0%{transform:scale(.3) rotate(-90deg)}100%{transform:none}}
+.dflyw{position:absolute;width:0;height:0;z-index:7;pointer-events:none}
+.dflyw i{position:absolute;left:-13px;top:-18px;width:26px;height:36px;border-radius:4px;background:var(--ink);border:1px solid var(--paper);opacity:0;animation:dfly .55s cubic-bezier(.3,.8,.4,1) both}
+@keyframes dfly{0%{opacity:1;transform:rotate(-8deg)}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(14deg) scale(.8)}}
 @keyframes flin{from{transform:translateY(-30px) rotateY(180deg)}50%{transform:translateY(-22px) rotateY(90deg)}to{transform:none}}
 @keyframes flout{from{transform:rotateY(0)}50%{transform:translateY(-18px) rotateY(90deg)}to{transform:rotateY(180deg)}}
 /* cards */
@@ -85,7 +88,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 #hand .card:hover:not(.held){animation:jig .55s ease-out}
 @keyframes jig{0%{rotate:-5deg}30%{rotate:4deg}60%{rotate:-2deg}100%{rotate:0deg}}
 #hand .card:active{--sc:1.08}
-#hand .card.dim{opacity:.38;box-shadow:none}
+#hand .card.dim{filter:brightness(.8) saturate(.55);box-shadow:none}
 #hand .card.hint{outline:2.5px solid var(--acc);outline-offset:3px}
 @keyframes deal{from{opacity:0;transform:translateY(-120px) rotate(0)}}
 /* seats */
@@ -100,6 +103,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .dealer{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--ink);font-size:0;display:inline-block}
 .backs{display:flex;justify-content:center;margin-top:6px}
 .backs i{width:16px;height:24px;border-radius:3px;background:var(--ink);margin-left:-6px;border:1px solid var(--paper);transform:rotate(calc((var(--k,0) - 2)*5deg)) translateY(calc(var(--k,0)%2*2px))}
+.dtag{font:600 11px/1 'Bricolage';background:var(--ink);color:#fff;border-radius:99px;padding:3px 8px}
 .pile{position:absolute;left:calc(50% + 42px);top:36px;width:26px;height:36px}
 .pile i{position:absolute;inset:0;border-radius:4px;background:var(--ink);border:1px solid var(--paper);box-shadow:0 2px 4px #1b1b1f40}
 .pile i:nth-child(1){transform:rotate(-14deg) translate(-3px,2px)}.pile i:nth-child(2){transform:rotate(9deg) translate(2px,0)}.pile i:nth-child(3){transform:rotate(-3deg) translate(0,-2px)}
@@ -136,7 +140,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .ov button{margin:8px 4px 0}
 #tip{position:fixed;display:none;z-index:50;max-width:260px;background:var(--ink);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.4;pointer-events:none}
 .shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
-@media (max-width:640px){.card{width:64px;height:90px;font-size:19px}.card i{top:27px;font-size:12px}.card span{font-size:34px}#hand .card{margin:0 -16px}.seat{width:100px}.orb{display:none}#coach{left:16px;right:16px;max-width:none;bottom:60px}#msg{bottom:150px}#ctl{bottom:190px}}
+@media (max-width:640px){.card{width:64px;height:90px;font-size:19px}.card i{top:27px;font-size:12px}.card span{font-size:34px}#hand .card{margin:0 -16px}.seat{width:100px}.orb{display:none}#coach{left:16px;right:16px;max-width:none;bottom:60px}#msg{bottom:150px}#ctl{bottom:190px}#coach{display:none}#score{transform:scale(.72);transform-origin:0 0;left:8px;top:8px}#info{font-size:11px;right:8px;top:8px}.menubtn{top:10px!important;bottom:auto!important;left:140px!important;padding:6px 10px;font-size:11px}.menubtn+.menubtn{left:204px!important}.nm span:not(.dtag){display:none}.pile{left:calc(50% + 28px)}.nm{font-size:12px}}
 
 </style></head><body><div id="app"></div><div id="tip"></div>
 <script>/*PEERJS*/</script>
@@ -182,7 +186,7 @@ const DEF={mode:'play',opp:'intermediate',partner:'intermediate',stick:true,alon
 let cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('euchreCfg')||'{}'));
 let st=null,disp=null,pending=null,busy=false,bub={},toastMsg='',hint=null,hintFor=null,aloneFlag=false,screen='menu',over=false;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
-const seatP=s=>[[9,82],[8,44],[50,12],[92,44]][v(s)];
+const seatP=s=>(innerWidth<640?[[16,67],[16,45],[50,25],[84,45]]:[[9,82],[8,44],[50,12],[92,44]])[v(s)];
 let holdKey=null,orderFly=null,trumpKey=null,flipKey=null,winSeat=-1,seenTrick=new Set(),dealKey=null,dealT=0,shakeKey=null,soundKey=null,turnFor=null;
 const lvl=s=>s%2===0?cfg.partner:cfg.opp;
 const cname=c=>c.r+SYM[c.s];
@@ -258,9 +262,11 @@ function render(){const app=$('#app');
   // seats
   for(let s=0;s<4;s++){const out=S.sitOut===s,n=S.hands[s].length;
     h+=`<div class="seat ${out?'out':''} ${busy&&winSeat===s?'won':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" ${s!==MY?'':'data-tip="This is you."'}>
-     ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm">${nm(s)}${s!==MY?(humans.has(s)?' <span>player</span>':cfg.tips?' <span>('+lvl(s)+')</span>':''):''}</div>${st.dealer===s?'<div class="pile" data-tip="Dealer: deals, and picks up the turned card if it\'s ordered up."><i></i><i></i><i></i></div>':''}
+     ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm">${nm(s)}${s!==MY?(humans.has(s)?' <span>player</span>':cfg.tips?' <span>('+lvl(s)+')</span>':''):''}${st.dealer===s?'<span class="dtag">dealer</span>':''}</div>${st.dealer===s?'<div class="pile" data-tip="Dealer: deals, and picks up the turned card if it\'s ordered up."><i></i><i></i><i></i></div>':''}
      <div class="pxav" data-i="${nm(s)[0]}"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
   if(orderFly){const el=Date.now()-orderFly.t;if(el<900){const W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400),sp=seatP(orderFly.seat),cy=H*.44-T/2+.48*T,dx=Math.round(sp[0]/100*W-W/2),dy=Math.round((orderFly.seat===MY?H-90:sp[1]/100*H)-cy);h+=`<div class="oflyw" style="left:50%;top:${cy.toFixed(0)}px"><div class="ofly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${el}ms">${cardHTML(orderFly.card,'sm')}</div></div>`;setTimeout(render,920-el)}else orderFly=null}
+  {const dk1=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk1){dealKey=dk1;dealT=Date.now();SFX.deal()}}
+  if(dealT&&Date.now()-dealT<1300){const el=Date.now()-dealT,W=innerWidth,H=innerHeight,dp=seatP(st.dealer),dxs=dp[0]/100*W,dys=st.dealer===MY?H-90:dp[1]/100*H;let k=0;h+=`<div class="dflyw" style="left:${dxs.toFixed(0)}px;top:${dys.toFixed(0)}px">`;for(let r=0;r<2;r++)for(let q=1;q<=4;q++){const t=(st.dealer+q)%4,tp=seatP(t),tx=Math.round(tp[0]/100*W-dxs),ty=Math.round((t===MY?H-90:tp[1]/100*H)-dys);h+=`<i style="--dx:${tx}px;--dy:${ty}px;animation-delay:${k*75-el}ms"></i>`;k++}h+=`</div>`;if(!window.__dc||window.__dc!==dealT){window.__dc=dealT;setTimeout(render,1350-el)}}
   // hand
   const hand=S.hands[MY].slice().sort((a,b)=>{const t=st.trump;const ka=c=>(t?(effSuit(c,t)===t?-1:0):0)*10+SUITS.indexOf(effSuit(c,t)); return ka(a)-ka(b)||(t?power(b,t,effSuit(b,t))-power(a,t,effSuit(a,t)):ro(b)-ro(a))});
   const humanActs=st.turn===MY&&!busy&&!pending&&!over&&st.phase!=='gameOver';
@@ -381,7 +387,7 @@ document.addEventListener('mousemove',e=>{tip.style.left=Math.min(e.clientX+14,i
 const FX={raf:0,mb:null},RM=false;
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(c)holdKey=c.dataset.s+c.dataset.r});
 document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(!c)return;const n=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#hand .card');if(n!==c)holdKey=null});
-document.addEventListener('pointermove',e=>{if(RM)return;const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1;
+document.addEventListener('pointermove',e=>{if(holdKey&&!(e.target.closest&&e.target.closest('#hand .card')))holdKey=null;if(RM)return;const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1;
   if(!FX.raf)FX.raf=requestAnimationFrame(()=>{FX.raf=0;const r=document.documentElement.style;r.setProperty('--mx',x.toFixed(3));r.setProperty('--my',y.toFixed(3))});
   const b=screen==='game'?null:e.target.closest&&e.target.closest('button');
   if(FX.mb&&FX.mb!==b){FX.mb.style.removeProperty('--bx');FX.mb.style.removeProperty('--by');FX.mb=null}
