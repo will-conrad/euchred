@@ -197,7 +197,7 @@ function startGame(mode){if(mode!=='online'){role='solo';MY=0;humans=new Set([0]
   disp=pending=null;busy=false;bub={};over=false;screen='game';toastMsg='New game — '+nm(st.dealer)+' deals';if(role==='host')sendSyncAll();loop()}
 function loop(){render();if(role==='guest'){drain();return}if(pending||busy||over||st.phase==='gameOver')return;
   if(humans.has(st.turn))return;
-  const me=st.turn,s=st;setTimeout(()=>{if(st!==s||pending||busy||humans.has(me))return;act(chooseAction(st,lvl(me)))},cfg.speed)}
+  const me=st.turn,s=st;setTimeout(()=>{if(st!==s||pending||busy||humans.has(me))return;act(chooseAction(st,lvl(me)))},cfg.speed+Math.max(0,DEALMS-(Date.now()-dealT)))}
 function say(seat,t,ms=1600){bub[seat]=t;setTimeout(()=>{if(bub[seat]===t){delete bub[seat];render()}},ms)}
 function desc(a){return a.t==='pass'?'Pass':a.t==='order'?'Order up '+SYM[st.upcard.s]+(a.alone?' (alone!)':''):a.t==='call'?'Call '+NAMES[a.suit]+(a.alone?' (alone!)':''):a.t==='farmer'?"Farmer's hand":a.card?cname(a.card):''}
 function act(a){if(role==='guest'){send({t:'action',a});return}const seat=st.turn,next=apply(st,a);if(role==='host')bc(k=>({t:'step',a,seat,next:red(next,k)}));present(st,next,a,seat)}
@@ -266,14 +266,16 @@ function render(){const app=$('#app');
      <div class="pxav" data-i="${nm(s)[0]}"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
   if(orderFly){const el=Date.now()-orderFly.t;if(el<900){const W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400),sp=seatP(orderFly.seat),cy=H*.44-T/2+.48*T,dx=Math.round(sp[0]/100*W-W/2),dy=Math.round((orderFly.seat===MY?H-90:sp[1]/100*H)-cy);h+=`<div class="oflyw" style="left:50%;top:${cy.toFixed(0)}px"><div class="ofly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${el}ms">${cardHTML(orderFly.card,'sm')}</div></div>`;setTimeout(render,920-el)}else orderFly=null}
   {const dk1=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk1){dealKey=dk1;dealT=Date.now();SFX.deal()}}
-  if(dealT&&Date.now()-dealT<1300){const el=Date.now()-dealT,W=innerWidth,H=innerHeight,dp=seatP(st.dealer),dxs=dp[0]/100*W,dys=st.dealer===MY?H-90:dp[1]/100*H;let k=0;h+=`<div class="dflyw" style="left:${dxs.toFixed(0)}px;top:${dys.toFixed(0)}px">`;for(let r=0;r<2;r++)for(let q=1;q<=4;q++){const t=(st.dealer+q)%4,tp=seatP(t),tx=Math.round(tp[0]/100*W-dxs),ty=Math.round((t===MY?H-90:tp[1]/100*H)-dys);h+=`<i style="--dx:${tx}px;--dy:${ty}px;animation-delay:${k*75-el}ms"></i>`;k++}h+=`</div>`;if(!window.__dc||window.__dc!==dealT){window.__dc=dealT;setTimeout(render,1350-el)}}
+  if(dealT&&Date.now()-dealT<DEALMS){const el=Date.now()-dealT,W=innerWidth,H=innerHeight,dp=seatP(st.dealer),dxs=dp[0]/100*W,dys=st.dealer===MY?H-90:dp[1]/100*H;h+=`<div class="dflyw" style="left:${dxs.toFixed(0)}px;top:${dys.toFixed(0)}px">`;
+    for(const c of dealPlan(st.dealer)){const tp=seatP(c.to),tx=Math.round(tp[0]/100*W-dxs),ty=Math.round((c.to===MY?H-90:tp[1]/100*H)-dys);h+=`<i style="--dx:${tx}px;--dy:${ty}px;animation-delay:${c.t-el}ms"></i>`}
+    h+=`</div>`;if(window.__dc!==dealT){window.__dc=dealT;setTimeout(render,DEALMS-el+30)}}
   // hand
   const hand=S.hands[MY].slice().sort((a,b)=>{const t=st.trump;const ka=c=>(t?(effSuit(c,t)===t?-1:0):0)*10+SUITS.indexOf(effSuit(c,t)); return ka(a)-ka(b)||(t?power(b,t,effSuit(b,t))-power(a,t,effSuit(a,t)):ro(b)-ro(a))});
   const humanActs=st.turn===MY&&!busy&&!pending&&!over&&st.phase!=='gameOver';
   if(humanActs&&turnFor!==st){turnFor=st;SFX.turn()}
   const canClick=humanActs&&(st.phase==='play'||st.phase==='discard');
-  const dk=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk){dealKey=dk;dealT=Date.now();SFX.deal()}const el=Date.now()-dealT,dealing=el<700,hn=hand.length;
-  h+=`<div id="hand">`+hand.map((c,i)=>{const d=i-(hn-1)/2,sty=`--rot:${(d*5).toFixed(1)}deg;--px:${(201*Math.sin(d*5*Math.PI/180)).toFixed(1)}px;--py:${(201*(1-Math.cos(d*5*Math.PI/180))).toFixed(1)}px;--dd:${dealing?i*45-el:0}ms`;const ok=!canClick?false:st.phase==='discard'||legalCards.some(l=>same(l,c));
+  const dk=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk){dealKey=dk;dealT=Date.now();SFX.deal()}const el=Date.now()-dealT,dealing=el<DEALMS,hn=hand.length,mine=dealPlan(st.dealer).filter(c=>c.to===MY);
+  h+=`<div id="hand">`+hand.map((c,i)=>{const d=i-(hn-1)/2,sty=`--rot:${(d*5).toFixed(1)}deg;--px:${(201*Math.sin(d*5*Math.PI/180)).toFixed(1)}px;--py:${(201*(1-Math.cos(d*5*Math.PI/180))).toFixed(1)}px;--dd:${dealing?((mine[i]||{t:0}).t+420)-el:0}ms`;const ok=!canClick?false:st.phase==='discard'||legalCards.some(l=>same(l,c));
     const hi=hint&&hintFor===st&&hint.card&&same(hint.card,c);
     return cardHTML(c,'',`${canClick&&ok?'legal':''} ${canClick&&!ok?'dim':''} ${hi?'hint':''} ${holdKey===c.s+c.r?'held':''} ${st.trump&&c.r==='J'&&(c.s===st.trump||c.s===SAME[st.trump])?'bower':''} ${dealing?'deal':''}`,cfg.tips?cardTip(c,ok||!canClick):'',sty)}).join('')+`</div>`;
   // HUD
@@ -299,6 +301,8 @@ function render(){const app=$('#app');
   if(over&&soundKey!=='over'+st.scores){soundKey='over'+st.scores;SFX.over(st.scores[MY%2]>st.scores[1-MY%2])}
   SFX.music(!!cfg.music&&screen==='game')}
 function geo(vi,seat){const W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400),cx=W/2-T/2+TPOS[vi][0]/100*T,cy=H*.44-T/2+TPOS[vi][1]/100*T,sp=seatP(seat),sx=sp[0]/100*W,sy=seat===MY?H-90:sp[1]/100*H;return [Math.round(sx-cx),Math.round(sy-cy)]}
+const DEALMS=2600;
+function dealPlan(dealer){const out=[];let t=0;for(let r=0;r<2;r++)for(let q=1;q<=4;q++){const n=(q%2===1)===(r===0)?2:3,to=(dealer+q)%4;for(let j=0;j<n;j++){out.push({t,to});t+=50}t+=140}return out}
 function cardHTML(c,size='',cls='',tip='',sty=''){return `<div class="card ${'HD'.includes(c.s)?'r':''} ${size} ${cls}" style="${sty}" data-s="${c.s}" data-r="${c.r}" data-tip="${esc(tip)}"><b>${c.r}</b><i>${SYM[c.s]}</i><span>${SYM[c.s]}</span></div>`}
 function ctlHTML(on){if(!on)return'';const L=legalActions(st),b=[];
   const al=st.opts.allowAlone?`<label style="display:flex;align-items:center;gap:5px;font-size:13px" data-tip="Going alone: your partner sits out. Win all 5 tricks for 4 points; 3–4 tricks still gets 1."><input type="checkbox" ${aloneFlag?'checked':''} onchange="aloneFlag=this.checked"> Go alone</label>`:'';
