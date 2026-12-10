@@ -25,9 +25,23 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .dot.d1{right:30vw;top:14vh;width:11vmin;height:11vmin;border:1.5px solid var(--ink);transform:translate(calc(var(--mx,0)*40px),calc(var(--my,0)*40px - var(--sy,0)*.3px))}
 .dot.d2{right:12vw;bottom:12vh;width:3vmin;height:3vmin;background:var(--ink);transform:translate(calc(var(--mx,0)*-56px),calc(var(--my,0)*-56px - var(--sy,0)*.45px))}
 .dot.d3{right:44vw;bottom:22vh;width:5vmin;height:5vmin;background:var(--acc);opacity:.85;transform:translate(calc(var(--mx,0)*28px),calc(var(--my,0)*28px - var(--sy,0)*.25px))}
-.menu.fx .rv{opacity:0;transform:translateY(20px);transition:opacity .5s,transform .6s var(--ease),padding .2s var(--ease),border-color .2s}.menu.fx .rv.in{opacity:1;transform:none}
+.menu.fx .rv{opacity:0;transition:opacity .6s,transform .8s var(--ease),clip-path .8s var(--ease),padding .2s var(--ease),border-color .2s}.menu.fx .rv.in{opacity:1;transform:none}
 .menu h1{translate:calc(var(--mx,0)*6px) calc(var(--my,0)*4px);transition:translate .5s var(--ease)}
 .menu label:hover{padding-left:6px;border-bottom-color:var(--ink)}
+.ch{display:inline-block;transform:translateY(110%) rotate(6deg);opacity:0;animation:chin .9s var(--ease) forwards;animation-delay:calc(var(--i)*55ms + 150ms)}
+.cw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em}
+@keyframes chin{to{transform:none;opacity:1}}
+.menu.fx .rv{clip-path:inset(0 0 100% 0);transform:translateY(34px)}.menu.fx .rv.in{clip-path:inset(-20px -20px -20px -20px)}
+.lay{position:fixed;border-radius:50%;pointer-events:none;mix-blend-mode:multiply;will-change:transform}
+.lay.l1{left:46vw;top:62vh;width:30vmin;height:30vmin;background:#F2B8A8;--a:.18;--b:.5}
+.lay.l2{left:58vw;top:18vh;width:22vmin;height:22vmin;background:#1B1B1F;opacity:.9;--a:.42;--b:.72}
+.lay.l3{left:70vw;top:70vh;width:36vmin;height:18vmin;border-radius:18vmin 18vmin 0 0;background:#E9E3D3;--a:.62;--b:.9}
+.lay.l4{left:52vw;top:40vh;width:16vmin;height:16vmin;border:2px solid var(--acc);background:transparent;--a:.8;--b:1}
+.lay{--t:clamp(0,calc((var(--p,0) - var(--a))/(var(--b) - var(--a))),1);transform:translate(calc((1 - var(--t))*60vw + var(--mx,0)*calc(var(--k,1)*30px)),calc((1 - var(--t))*30vh + var(--my,0)*calc(var(--k,1)*30px))) scale(calc(.3 + .7*var(--t)));opacity:var(--t);transition:transform .35s var(--ease),opacity .35s}
+.lay.l2{--k:-1.6}.lay.l3{--k:.7}.lay.l4{--k:2}
+.orb{transform:translate(calc(var(--mx,0)*-22px),calc(var(--my,0)*-22px - var(--p,0)*18vh)) scale(calc(1 + var(--p,0)*.35))}
+.tap{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;border:1.5px solid var(--acc);pointer-events:none;animation:tap .7s var(--ease) forwards;z-index:50}
+@keyframes tap{to{transform:scale(5);opacity:0}}
 .orb::after{content:"";position:absolute;inset:-9vmin;border-radius:50%;border:1px solid #1b1b1f40}
 .menu{position:relative;z-index:1;max-width:520px;height:100%;overflow:auto;padding:7vh 5vw 40px 6vw}
 .menu h1{font:700 clamp(44px,8vw,64px)/1 "Bricolage";letter-spacing:-.035em;font-variation-settings:"opsz" 72;margin-bottom:6px}
@@ -603,7 +617,7 @@ function goMenu(){screen='menu';render()}
 function cancelLobby(){if(peer)peer.destroy();peer=conn=null;conns={};role='solo';MY=0;humans=new Set([0]);netMsg='';queue=[];st=screen==='lobby'?null:st;screen='menu';render()}
 function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" ${String(cfg[v])===String(k)?'selected':''}>${n}</option>`).join('');
   const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
-  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="menu"><h1>Euchre'd</h1><p class="sub">You and a friend against two bots. Share a code to play online.</p>
+  return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="lay l1"></div><div class="lay l2"></div><div class="lay l3"></div><div class="lay l4"></div><div class="menu"><h1>Euchre'd</h1><p class="sub">You and a friend against two bots. Share a code to play online.</p>
   <div class="modes"><button class="pri" onclick="startGame('play')">Play with an AI partner</button>
   <button onclick="startGame('practice')">Tooltips mode</button>
   <button onclick="hostOnline()">Host an online game</button>
@@ -682,9 +696,11 @@ document.addEventListener('pointermove',e=>{if(RM)return;const x=e.clientX/inner
   if(FX.mb&&FX.mb!==b){FX.mb.style.removeProperty('--bx');FX.mb.style.removeProperty('--by');FX.mb=null}
   if(b&&!b.disabled){const r=b.getBoundingClientRect();b.style.setProperty('--bx',Math.max(-6,Math.min(6,(e.clientX-r.left-r.width/2)*.12))+'px');b.style.setProperty('--by',Math.max(-4,Math.min(4,(e.clientY-r.top-r.height/2)*.18))+'px');FX.mb=b}
   const hc=e.target.closest&&e.target.closest('#hand .card');if(hc){const r=hc.getBoundingClientRect();hc.style.setProperty('--rx',(((e.clientX-r.left)/r.width-.5)*18).toFixed(1));hc.style.setProperty('--ry',((-((e.clientY-r.top)/r.height-.5))*14).toFixed(1))}});
-document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('menu'))document.documentElement.style.setProperty('--sy',t.scrollTop)},true);
-function menuFx(){const m=document.querySelector('.menu');if(!m||RM||!('IntersectionObserver'in window))return;
-  const els=m.querySelectorAll('h1,.sub,.modes>*,.lab,.menu>label,.seatrow,.code,.invite');els.forEach(el=>el.classList.add('rv'));m.classList.add('fx');
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('menu')){const r=document.documentElement.style,m=t.scrollHeight-t.clientHeight;r.setProperty('--sy',t.scrollTop);r.setProperty('--p',m>0?(t.scrollTop/m).toFixed(3):0)}},true);
+document.addEventListener('pointerdown',e=>{if(RM||screen==='game')return;const d=document.createElement('div');d.className='tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),800)});
+function splitTitle(m){const h=m.querySelector('h1');if(!h||h.dataset.sp)return;h.dataset.sp=1;let i=0;h.innerHTML=[...h.textContent].map(c=>c===' '?' ':`<span class="cw"><span class="ch" style="--i:${i++}">${c}</span></span>`).join('')}
+function menuFx(){const m=document.querySelector('.menu');if(!m||RM||!('IntersectionObserver'in window))return;document.documentElement.style.setProperty('--p',0);splitTitle(m);
+  const els=m.querySelectorAll('.sub,.modes>*,.lab,.menu>label,.seatrow,.code,.invite');els.forEach(el=>el.classList.add('rv'));m.classList.add('fx');
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{root:m,threshold:.05});
   els.forEach((el,i)=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)el.style.transitionDelay=(i*35)+'ms';io.observe(el)})}
 render();
