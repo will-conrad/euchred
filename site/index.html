@@ -48,9 +48,25 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 /* table */
 #tbl{translate:calc(var(--mx,0)*-12px) calc(var(--my,0)*-10px);transition:translate .5s var(--ease);position:absolute;left:50%;top:44%;width:min(50vmin,400px);height:min(50vmin,400px);transform:translate(-50%,-50%);border-radius:50%;background:#EFECE2}
 .tr{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
-.tr.new{animation:toss .24s var(--ease)}
-@keyframes toss{from{opacity:0;transform:translate(calc(-50% + var(--fx,0px)),calc(-50% + var(--fy,40px))) rotate(0)}}
-.tr.f0{--fy:140px}.tr.f1{--fx:-160px}.tr.f2{--fy:-140px}.tr.f3{--fx:160px}
+.tr.new{animation:toss .42s cubic-bezier(.22,1.1,.36,1)}
+@keyframes toss{0%{opacity:0;transform:translate(calc(-50% + var(--fx,0px)),calc(-50% + var(--fy,40px))) rotate(calc(var(--r)*-4)) scale(1.25)}25%{opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}}
+.tr.win .card{box-shadow:0 0 0 3px var(--acc),0 10px 18px -8px #1b1b1f99}
+.tr.sw{animation:sweep .5s cubic-bezier(.5,0,.8,.4) .5s forwards}
+@keyframes sweep{to{opacity:0;transform:translate(calc(-50% + var(--wx,0px)),calc(-50% + var(--wy,0px))) rotate(calc(var(--r)*3)) scale(.45)}}
+.seat.turn .pxav{animation:ring 1.4s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 3px var(--paper),0 0 0 11px #1b1b1f14}}
+.seat.turn .nm::before{content:"";width:0;height:0;border:5px solid transparent;border-top-color:var(--acc);border-bottom:0;animation:nod 1.1s ease-in-out infinite}
+@keyframes nod{50%{transform:translateY(4px)}}
+.seat.won .pxav{animation:won .6s var(--ease) .75s}
+@keyframes won{40%{transform:scale(1.28)}}
+.fl{position:relative;width:62px;height:88px;perspective:700px}
+.fi{position:absolute;inset:0;transform-style:preserve-3d}
+.fi>*{position:absolute;left:0;top:0;backface-visibility:hidden}
+.fi .bk{width:62px;height:88px;border-radius:9px;background:var(--ink);transform:rotateY(180deg);display:grid;place-items:center;box-shadow:0 6px 14px -6px #1b1b1f66}
+.fi .bk::after{content:"";width:20px;height:20px;border-radius:50%;border:1.5px solid #fff9}
+.fi.in{animation:flin .7s cubic-bezier(.3,.7,.3,1) both}.fi.out{animation:flout .6s cubic-bezier(.3,.7,.3,1) both;transform:rotateY(180deg)}
+@keyframes flin{from{transform:translateY(-30px) rotateY(180deg)}50%{transform:translateY(-22px) rotateY(90deg)}to{transform:none}}
+@keyframes flout{from{transform:rotateY(0)}50%{transform:translateY(-18px) rotateY(90deg)}to{transform:rotateY(180deg)}}
 /* cards */
 .card{width:84px;height:118px;border-radius:9px;background:#fff;border:1px solid #1b1b1f40;position:relative;font:700 24px/1 "Bricolage";color:var(--ink);box-shadow:0 6px 14px -6px #1b1b1f66;flex:none;user-select:none}
 .card b{position:absolute;left:8px;top:7px;font-weight:700}
@@ -497,7 +513,7 @@ let cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('euchreCfg')||'{}')
 let st=null,disp=null,pending=null,busy=false,bub={},toastMsg='',hint=null,hintFor=null,aloneFlag=false,screen='menu',over=false;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
 const seatP=s=>[[9,82],[8,44],[50,12],[92,44]][v(s)];
-let seenTrick=new Set(),dealKey=null,dealT=0,shakeKey=null,soundKey=null,turnFor=null;
+let flipKey=null,winSeat=-1,seenTrick=new Set(),dealKey=null,dealT=0,shakeKey=null,soundKey=null,turnFor=null;
 const lvl=s=>s%2===0?cfg.partner:cfg.opp;
 const cname=c=>c.r+SYM[c.s];
 const rawS=c=>effSuit(c,st.trump)
@@ -522,8 +538,8 @@ function present(before,next,a,seat){toastMsg='';hint=null;if(a.t==='play'||a.t=
       const led=effSuit(shown[0].card,before.trump);
       const w=shown.reduce((b,p)=>power(p.card,before.trump,led)>power(b.card,before.trump,led)?p:b);
       disp=Object.assign({},before,{trick:shown,hands:before.hands.map((h,i)=>i===seat?(h.some(c=>same(c,a.card))?h.filter(c=>!same(c,a.card)):h.slice(1)):h)});
-      toastMsg=nm(w.seat)+(w.seat===MY?' take':' takes')+' the trick';setTimeout(()=>SFX.trick(w.seat%2===MY%2),260);busy=true;render();
-      setTimeout(()=>{busy=false;disp=null;if(next.phase==='gameOver'||next.played.length===0){pending=next;render();drain()}else{st=next;loop()}},Math.max(900,cfg.speed*1.4));return}}
+      winSeat=w.seat;toastMsg=nm(w.seat)+(w.seat===MY?' take':' takes')+' the trick';setTimeout(()=>SFX.trick(w.seat%2===MY%2),260);busy=true;render();
+      setTimeout(()=>{busy=false;disp=null;winSeat=-1;if(next.phase==='gameOver'||next.played.length===0){pending=next;render();drain()}else{st=next;loop()}},Math.max(900,cfg.speed*1.4));return}}
   st=next;loop()}
 function cont(){if(role==='guest'){send({t:'cont'});return}doCont();if(role==='host')bc(()=>({t:'cont'}))}
 function doCont(){st=pending;pending=null;if(st.phase==='gameOver'){over=true;render();return}toastMsg=nm(st.dealer)+' deals';loop()}
@@ -565,12 +581,12 @@ function render(){const app=$('#app');
   let h='';
   // table + trick
   h+=`<div id="tbl">`;
-  if(st.phase==='bid1'||st.phase==='bid2'){const up=st.upcard;h+=`<div class="tr" style="left:50%;top:48%">${st.phase==='bid1'?cardHTML(up,'sm'):'<div class="card sm" style="background:var(--ink)"></div>'}</div>`}
-  else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);h+=`<div class="tr f${vi} ${nw?'new':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg">${cardHTML(p.card,'sm')}</div>`}}
+  if(st.phase==='bid1'||st.phase==='bid2'){const up=st.upcard;const dk0=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r,fk=dk0+st.phase,fa=flipKey!==fk;flipKey=fk;h+=`<div class="tr" style="left:50%;top:48%"><div class="fl"><div class="fi ${fa?(st.phase==='bid1'?'in':'out'):(st.phase==='bid1'?'':'out')}">${cardHTML(up,'sm')}<div class="bk"></div></div></div></div>`;}
+  else{if(!S.trick.length)seenTrick.clear();for(const p of S.trick){const k=p.seat+cname(p.card),nw=!seenTrick.has(k);seenTrick.add(k);const vi=v(p.seat);const[fx,fy]=geo(vi,p.seat),[wx,wy]=busy&&winSeat>=0?geo(vi,winSeat):[0,0],sw=busy&&winSeat>=0&&S.trick.length>=(S.sitOut>=0?3:4);h+=`<div class="tr ${nw?'new':''} ${sw?'sw':''} ${sw&&p.seat===winSeat?'win':''}" style="left:${TPOS[vi][0]}%;top:${TPOS[vi][1]}%;--r:${[-5,6,-3,7][vi]}deg;--fx:${fx}px;--fy:${fy}px;--wx:${wx}px;--wy:${wy}px">${cardHTML(p.card,'sm')}</div>`}}
   h+=`</div>`;
   // seats
   for(let s=0;s<4;s++){const out=S.sitOut===s,n=S.hands[s].length;
-    h+=`<div class="seat ${out?'out':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" ${s!==MY?'':'data-tip="This is you."'}>
+    h+=`<div class="seat ${out?'out':''} ${busy&&winSeat===s?'won':''} ${st.turn===s&&!busy&&!pending&&st.phase!=='gameOver'?'turn':''}" data-v="${v(s)}" style="left:${seatP(s)[0]}%;top:${seatP(s)[1]}%" ${s!==MY?'':'data-tip="This is you."'}>
      ${bub[s]?`<div class="bub">${bub[s]}</div>`:''}<div class="nm">${nm(s)}${s!==MY?(humans.has(s)?' <span>player</span>':cfg.tips?' <span>('+lvl(s)+')</span>':''):''}${st.dealer===s?'<span class="dealer" data-tip="Dealer: deals and picks up the turned card if it\'s ordered up.">D</span>':''}</div>
      <div class="pxav" data-i="${nm(s)[0]}"></div>${s!==MY&&!out?`<div class="backs">${Array.from({length:n},()=>'<i></i>').join('')}</div>`:''}${out?'<div style="font-size:11px">sitting out</div>':''}</div>`}
   // hand
@@ -604,6 +620,7 @@ function render(){const app=$('#app');
     if(r.team!==r.maker%2&&shakeKey!==k){shakeKey=k;app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),480)}}
   if(over&&soundKey!=='over'+st.scores){soundKey='over'+st.scores;SFX.over(st.scores[MY%2]>st.scores[1-MY%2])}
   SFX.music(!!cfg.music&&screen==='game')}
+function geo(vi,seat){const W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400),cx=W/2-T/2+TPOS[vi][0]/100*T,cy=H*.44-T/2+TPOS[vi][1]/100*T,sp=seatP(seat),sx=sp[0]/100*W,sy=seat===MY?H-90:sp[1]/100*H;return [Math.round(sx-cx),Math.round(sy-cy)]}
 function cardHTML(c,size='',cls='',tip='',sty=''){return `<div class="card ${'HD'.includes(c.s)?'r':''} ${size} ${cls}" style="${sty}" data-s="${c.s}" data-r="${c.r}" data-tip="${esc(tip)}"><b>${c.r}</b><i>${SYM[c.s]}</i><span>${SYM[c.s]}</span></div>`}
 function ctlHTML(on){if(!on)return'';const L=legalActions(st),b=[];
   const al=st.opts.allowAlone?`<label style="display:flex;align-items:center;gap:5px;font-size:13px" data-tip="Going alone: your partner sits out. Win all 5 tricks for 4 points; 3–4 tricks still gets 1."><input type="checkbox" ${aloneFlag?'checked':''} onchange="aloneFlag=this.checked"> Go alone</label>`:'';
