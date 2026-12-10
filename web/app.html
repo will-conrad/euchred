@@ -69,7 +69,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .tr0.pop{animation:tpop .6s cubic-bezier(.2,1.4,.4,1)}@keyframes tpop{0%{transform:scale(.3) rotate(-90deg)}100%{transform:none}}
 .dflyw{position:absolute;width:0;height:0;z-index:7;pointer-events:none}
 .dflyw i{position:absolute;left:-13px;top:-18px;width:26px;height:36px;border-radius:4px;background:var(--ink);border:1px solid var(--paper);opacity:0;animation:dfly .55s cubic-bezier(.3,.8,.4,1) both}
-@keyframes dfly{0%{opacity:1;transform:rotate(-8deg)}85%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(14deg) scale(.8)}}
+@keyframes dfly{0%{opacity:1;transform:rotate(-8deg)}100%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--dr,6deg))}}
 .pile2{position:absolute;width:0;height:0;z-index:2}
 .pile2 i{position:absolute;left:-15px;top:-21px;width:30px;height:42px;border-radius:5px;background:var(--ink);border:1.5px solid var(--paper);box-shadow:0 2px 5px #1b1b1f44;transform:translate(calc(var(--k)*3px),calc(var(--k)*-3px)) rotate(calc(var(--k)*2deg - 4deg));animation:pin .4s var(--ease) both}
 .pile2.us i{background:var(--acc)}.pile2.side i{width:42px;height:30px;left:-21px;top:-15px}
@@ -99,7 +99,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 #hand .card:active{--sc:1.08}
 #hand .card.dim{filter:brightness(.8) saturate(.55);box-shadow:none}
 #hand .card.hint{outline:2.5px solid var(--acc);outline-offset:3px}
-@keyframes deal{from{opacity:0;transform:translateY(-120px) rotate(0)}}
+@keyframes deal{from{opacity:0;transform:translateY(-40px) scale(.3)}}
 /* seats */
 .seat{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:2;width:140px}
 .pxav:hover{scale:1.08}.pxav{transition:scale .2s var(--ease),box-shadow .2s;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font:700 22px/1 "Bricolage";color:#fff;transition:box-shadow .2s}
@@ -278,7 +278,7 @@ function render(){const app=$('#app');
   if(orderFly){const el=Date.now()-orderFly.t;if(el<900){const W=innerWidth,H=innerHeight,T=Math.min(Math.min(W,H)*.5,400),sp=seatP(orderFly.seat),cy=H*.44-T/2+.48*T,dx=Math.round(sp[0]/100*W-W/2),dy=Math.round((orderFly.seat===MY?H-90:sp[1]/100*H)-cy);h+=`<div class="oflyw" style="left:50%;top:${cy.toFixed(0)}px"><div class="ofly" style="--dx:${dx}px;--dy:${dy}px;animation-delay:-${el}ms">${cardHTML(orderFly.card,'sm')}</div></div>`;setTimeout(render,920-el)}else orderFly=null}
   {const dk1=st.scores+'|'+st.dealer+'|'+st.upcard.s+st.upcard.r;if(dealKey!==dk1){dealKey=dk1;dealT=Date.now();pileSeat={};SFX.deal()}}
   if(dealT&&Date.now()-dealT<DEALMS){const el=Date.now()-dealT,W=innerWidth,H=innerHeight,dp=seatP(st.dealer),dxs=dp[0]/100*W,dys=st.dealer===MY?H-90:dp[1]/100*H;h+=`<div class="dflyw" style="left:${dxs.toFixed(0)}px;top:${dys.toFixed(0)}px">`;
-    for(const c of dealPlan(st.dealer)){const tp=seatP(c.to),tx=Math.round(tp[0]/100*W-dxs),ty=Math.round((c.to===MY?H-90:tp[1]/100*H)-dys);h+=`<i style="--dx:${tx}px;--dy:${ty}px;animation-delay:${c.t-el}ms"></i>`}
+    for(const c of dealPlan(st.dealer)){if(c.t+450<=el)continue;const tp=seatP(c.to),tx=Math.round((c.to===MY?W/2:tp[0]/100*W)-dxs),ty=Math.round((c.to===MY?H-70:tp[1]/100*H+34)-dys);h+=`<i style="--dx:${tx}px;--dy:${ty}px;--dr:${(c.t%5)*3-6}deg;animation-delay:${c.t-el}ms"></i>`}
     h+=`</div>`;if(window.__dc!==dealT){window.__dc=dealT;setTimeout(render,DEALMS-el+30);const T0=dealT;for(const c of dealPlan(st.dealer)){const w=c.t+450-el;if(w>0)setTimeout(()=>{if(dealT===T0&&screen==='game')render()},w)}}}
   // hand
   const hand=S.hands[MY].slice().sort((a,b)=>{const t=st.trump;const ka=c=>(t?(effSuit(c,t)===t?-1:0):0)*10+SUITS.indexOf(effSuit(c,t)); return ka(a)-ka(b)||(t?power(b,t,effSuit(b,t))-power(a,t,effSuit(a,t)):ro(b)-ro(a))});
