@@ -22,12 +22,11 @@ input::placeholder{text-transform:none}
 input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
 select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padding:4px 2px;font-weight:600;cursor:pointer}
 /* menu */
-.orb{position:fixed;right:-8vmin;top:50%;width:58vmin;height:58vmin;margin-top:-29vmin;border-radius:50%;background:var(--acc);pointer-events:none;will-change:transform;transform:translate(calc(var(--mx,0)*-22px + var(--p,0)*-18vmin),calc(var(--my,0)*-22px + var(--p,0)*8vmin)) scale(calc(1 - var(--p,0)*.45));transition:transform .5s var(--ease)}
+.orb{position:fixed;right:-8vmin;top:50%;width:58vmin;height:58vmin;margin-top:-29vmin;border-radius:50%;background:var(--acc);pointer-events:none;will-change:transform;transform:translate(calc(var(--mx,0)*-22px),calc(var(--my,0)*-22px));transition:transform .5s var(--ease)}
 .dot{position:fixed;border-radius:50%;pointer-events:none;will-change:transform;transition:transform .6s var(--ease)}
-.dot.d1{right:30vw;top:14vh;width:11vmin;height:11vmin;border:1.5px solid var(--ink);transform:translate(calc(var(--mx,0)*40px + var(--p,0)*-14vw),calc(var(--my,0)*40px + var(--p,0)*34vh)) scale(calc(1 + var(--p,0)*1.6))}
-.dot.d2{right:12vw;bottom:12vh;width:3vmin;height:3vmin;background:var(--ink);transform:translate(calc(var(--mx,0)*-56px + var(--p,0)*-26vw),calc(var(--my,0)*-56px + var(--p,0)*-34vh)) scale(calc(1 + var(--p,0)*5))}
-.dot.d3{right:44vw;bottom:22vh;width:5vmin;height:5vmin;background:var(--acc);opacity:.85;transform:translate(calc(var(--mx,0)*28px + var(--p,0)*38vw),calc(var(--my,0)*28px + var(--p,0)*-20vh)) scale(calc(1 + var(--p,0)*3))}
-.menu>*{transition:opacity .5s var(--ease),transform .6s var(--ease)}.menu>.pre{opacity:0;transform:translateY(24px)}
+.dot.d1{right:30vw;top:14vh;width:11vmin;height:11vmin;border:1.5px solid var(--ink);transform:translate(calc(var(--mx,0)*40px),calc(var(--my,0)*40px))}
+.dot.d2{right:12vw;bottom:12vh;width:3vmin;height:3vmin;background:var(--ink);transform:translate(calc(var(--mx,0)*-56px),calc(var(--my,0)*-56px))}
+.dot.d3{right:44vw;bottom:22vh;width:5vmin;height:5vmin;background:var(--acc);opacity:.85;transform:translate(calc(var(--mx,0)*28px),calc(var(--my,0)*28px))}
 .menu label:hover{padding-left:6px;border-bottom-color:var(--ink)}
 .ch{transition:transform .25s var(--ease);display:inline-block;transform:translateY(110%) rotate(6deg);opacity:0;animation:chin .9s var(--ease) forwards;animation-delay:calc(var(--i)*55ms + 150ms)}
 .cw{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em}
@@ -36,14 +35,20 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 .tap{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px;border-radius:50%;border:1.5px solid var(--acc);pointer-events:none;animation:tap .7s var(--ease) forwards;z-index:50}
 @keyframes tap{to{transform:scale(5);opacity:0}}
 .orb::after{content:"";position:absolute;inset:-9vmin;border-radius:50%;border:1px solid #1b1b1f40}
-.menu{position:relative;z-index:1;max-width:520px;height:100%;overflow-y:auto;overflow-x:hidden;padding:7vh 5vw 40px 6vw;scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#1b1b1f33 transparent}
-.menu h1{font:700 clamp(44px,8vw,64px)/1 "Bricolage";letter-spacing:-.035em;font-variation-settings:"opsz" 72;margin-bottom:6px}
-.menu p.sub{color:var(--ink2);margin-bottom:24px}
-.modes{display:grid;gap:10px;margin-bottom:24px}.modes>button{text-align:center}
+.menu{position:relative;z-index:1;max-width:520px;height:100%;overflow-y:auto;overflow-x:hidden;padding:4vh 5vw 24px 6vw;scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#1b1b1f33 transparent}
+.menu h1{font:700 clamp(38px,6.5vw,54px)/1 "Bricolage";letter-spacing:-.035em;font-variation-settings:"opsz" 72;margin-bottom:6px}
+.menu p.sub{color:var(--ink2);margin-bottom:16px;font-size:14px;line-height:1.4}
+.modes{display:grid;gap:8px;margin-bottom:14px}.modes>button{text-align:center}
 .modes>div{display:flex;gap:8px}.modes #jc{flex:1;min-width:0}
 .menu label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .menu .lab{font:600 15px/1 "Bricolage";color:var(--ink);margin:26px 0 4px}
 .menu .sec{margin-top:18px}
+.modes .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modes button{padding:10px 16px}.modes input{padding:9px 16px}
+.setbtn{display:flex;align-items:center;gap:8px;margin-top:4px;padding:8px 16px 8px 18px;font-size:14px}.setbtn svg{transition:transform .35s var(--ease)}.setbtn.open svg{transform:rotate(180deg)}
+.resume{margin-bottom:8px}
+.drawer{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .5s var(--ease),opacity .35s,visibility 0s .5s}
+.drawer.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .5s var(--ease),opacity .45s .08s,visibility 0s}
+.drawer>.inner{overflow:hidden;min-height:0}.drawer .lab:first-child{margin-top:14px}
 .invite{display:grid;gap:10px;margin:12px 0 18px}.menu .code{font:700 48px/1 "Bricolage";letter-spacing:.14em;margin:14px 0 8px}.seats{margin:8px 0 18px}.seatrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.seatrow b{font-weight:600}.fillrow{display:flex;justify-content:space-between;padding:9px 0 16px;font-size:14px;margin-bottom:18px}.fillrow b{cursor:pointer;border-bottom:1.5px solid var(--ink);font-weight:600}button:disabled{opacity:.4;cursor:default}
 /* table */
 #tbl{position:absolute;left:50%;top:44%;width:min(50vmin,400px);height:min(50vmin,400px);transform:translate(-50%,-50%);border-radius:50%;background:#EFECE2}
@@ -676,10 +681,12 @@ function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" 
   const LV=LEVELS.map(l=>[l,l[0].toUpperCase()+l.slice(1)]);
   return `<div class="orb"></div><div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div><div class="menu"><h1>Euchre'd</h1><p class="sub">Four seats, two teams, one very smug jack. Bring friends or borrow some bots.</p>
   <div class="modes"><button class="pri" onclick="startGame('play')">Play with an AI partner</button>
-  <button onclick="startGame('practice')">Tooltips mode</button>
-  <input id="pname" type="text" class="nameIn" placeholder="Your name (for online games)" maxlength=12 value="${esc(cfg.name||'')}" oninput="set('name',cleanName(this.value))" autocomplete=off><button onclick="hostOnline()">Host an online game</button>
+  <div class="two"><button onclick="startGame('practice')">Tooltips mode</button><button onclick="hostOnline()">Host online</button></div>
+  <input id="pname" type="text" class="nameIn" placeholder="Your name (for online games)" maxlength=12 value="${esc(cfg.name||'')}" oninput="set('name',cleanName(this.value))" autocomplete=off>
   <div style="display:flex;gap:8px"><input id="jc" type="text" placeholder="Room code" maxlength=4 autocapitalize=characters autocomplete=off spellcheck=false><button onclick="joinOnline($('#jc').value)">Join</button></div></div>
-  <div class="lab">Game</div><label>Opponent difficulty<select onchange="set('opp',this.value)">${opt('opp',LV)}</select></label>
+  ${st&&!over&&st.phase!=='gameOver'?'<button class="resume" onclick="screen=\'game\';render()">Resume game</button>':''}
+  <button class="setbtn ${setOpen?'open':''}" onclick="toggleSet(this)">Settings <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="drawer ${setOpen?'open':''}"><div class="inner"><div class="lab">Game</div><label>Opponent difficulty<select onchange="set('opp',this.value)">${opt('opp',LV)}</select></label>
   <label>Partner (AI) difficulty<select onchange="set('partner',this.value)">${opt('partner',LV)}</select></label>
   <label>Stick the dealer<select onchange="set('stick',this.value==='true')">${opt('stick',[[true,'On'],[false,'Off (redeal)']])}</select></label>
   <label>Allow going alone<select onchange="set('alone',this.value==='true')">${opt('alone',[[true,'On'],[false,'Off']])}</select></label>
@@ -689,7 +696,8 @@ function menuHTML(){const opt=(v,list)=>list.map(([k,n])=>`<option value="${k}" 
   <label>Sound effects<select onchange="set('sound',this.value==='true');SFX.click()">${opt('sound',[[true,'On'],[false,'Off']])}</select></label>
   <label>Music<select onchange="set('music',this.value==='true')">${opt('music',[[false,'Off'],[true,'On']])}</select></label>
   <label>AI speed<select onchange="set('speed',+this.value)">${opt('speed',[[1200,'Slow'],[700,'Normal'],[250,'Fast']])}</select></label>
-  ${st&&!over&&st.phase!=='gameOver'?'<button style="margin-top:18px" onclick="screen=\'game\';render()">Resume game</button>':''}</div>`}
+  </div></div></div>`}
+let setOpen=false;function toggleSet(b){setOpen=!setOpen;b.classList.toggle('open',setOpen);b.nextElementSibling.classList.toggle('open',setOpen)}
 
 /* ---------- online (PeerJS, host-authoritative) ---------- */
 const CON='BDFGHKLMNPRSTVZ',VOW='AEIOU',BADC=['NAZI','KIKE','DAGO','HOHO'];
@@ -759,11 +767,7 @@ document.addEventListener('pointermove',e=>{if(holdKey&&!(e.target.closest&&e.ta
   const hc=e.target.closest&&e.target.closest('#hand .card');if(hc){const r=hc.getBoundingClientRect();hc.style.setProperty('--rx',(((e.clientX-r.left)/r.width-.5)*26).toFixed(1));hc.style.setProperty('--ry',((-((e.clientY-r.top)/r.height-.5))*14).toFixed(1))}});
 document.addEventListener('pointerdown',e=>{if(RM||screen==='game')return;const d=document.createElement('div');d.className='tap';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),800)});
 function splitTitle(m){const h=m.querySelector('h1');if(!h||h.dataset.sp)return;h.dataset.sp=1;let i=0;h.innerHTML=[...h.textContent].map(c=>c===' '?' ':`<span class="cw"><span class="ch" style="--i:${i++}">${c}</span></span>`).join('')}
-function menuFx(){const m=document.querySelector('.menu');if(!m)return;let raf=0;
-  const items=[...m.children].filter(e=>e.tagName!=='H1');
-  const upd=()=>{raf=0;const mx=m.scrollHeight-m.clientHeight;document.documentElement.style.setProperty('--p',mx>0?Math.min(1,m.scrollTop/mx).toFixed(3):0);
-    const vh=m.clientHeight;for(const e of items){e.classList.toggle('pre',e.getBoundingClientRect().top>vh*.96)}};
-  m.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});document.documentElement.style.setProperty('--p',0);upd()}
+function menuFx(){}
 render();
 {const rc=new URLSearchParams(location.search).get('room');if(rc){history.replaceState(null,'',location.pathname);setTimeout(()=>joinOnline(rc),0)}}
 </script>
