@@ -174,7 +174,8 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 .ov h2{font:700 32px/1.1 "Bricolage";letter-spacing:-.03em;margin-bottom:10px}
 .ov p{color:var(--ink2);margin-bottom:10px}.ov p b{color:var(--ink)}
 .ov button{margin:8px 4px 0}
-#tip{position:fixed;display:none;z-index:50;max-width:260px;background:var(--ink);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.4;pointer-events:none}
+#tip{position:fixed;display:none;z-index:50;max-width:min(250px,calc(100vw - 20px));background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.45;pointer-events:none;box-shadow:0 12px 28px -12px #1b1b1f99;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}#tip.on{opacity:1;transform:none}#tip.below{transform:translateY(-4px)}#tip.below.on{transform:none}
+#tip b{color:var(--yel);font-weight:700}#tip::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:var(--ink);transform:rotate(45deg);border-radius:2px}#tip.below::after{bottom:auto;top:-5px}
 .shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 .cmp-x{}
 #hand .card{width:var(--cw,102px);height:var(--ch,142px);margin:0 calc(var(--ov,24px)/-2);font-size:calc(29px*var(--k,1))}
@@ -494,9 +495,17 @@ function set(k,v){cfg[k]=v;localStorage.setItem('euchreCfg',JSON.stringify(cfg))
 document.addEventListener('pointerdown',()=>SFX.wake());
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))SFX.click();const c=e.target.closest('#hand .card.legal');if(!c||!st||pending||busy)return;
   const card={s:c.dataset.s,r:c.dataset.r};act(st.phase==='discard'?{t:'discard',card}:{t:'play',card})});
-const tip=$('#tip');
-document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');const txt=t&&t.dataset.tip;if(txt&&cfg.tips&&!matchMedia('(hover:none)').matches){tip.innerHTML=txt;tip.style.display='block'}else tip.style.display='none'});
-document.addEventListener('mousemove',e=>{tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-Math.min(270,tip.offsetWidth+10)))+'px';tip.style.top=(e.clientY-tip.offsetHeight-14<0?e.clientY+18:e.clientY-tip.offsetHeight-14)+'px'});
+const tip=$('#tip');let lmx=0,lmy=0,tipEl=null,tipT=0,tipX=0,tipY=0,tipHide=0;const TOUCH=()=>matchMedia('(hover:none)').matches;
+function placeTip(){const w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth,m=10;let x=Math.max(m,Math.min(tipX-w/2,vw-w-m)),y=tipY-h-14,below=false;if(y<m){y=tipY+22;below=true}
+  tip.style.left=x+'px';tip.style.top=y+'px';tip.classList.toggle('below',below);tip.style.setProperty('--ax',Math.max(16,Math.min(w-16,tipX-x))+'px')}
+function showTip(el,delay){const txt=el&&el.dataset.tip;if(!txt||!cfg.tips){hideTip();return}tipEl=el;clearTimeout(tipT);tipT=setTimeout(()=>{if(tipEl!==el||!document.contains(el))return;tip.innerHTML=txt;tip.style.display='block';placeTip();requestAnimationFrame(()=>tip.classList.add('on'))},delay)}
+function hideTip(){tipEl=null;clearTimeout(tipT);clearTimeout(tipHide);tip.classList.remove('on');tip.style.display='none'}
+document.addEventListener('mouseover',e=>{if(TOUCH())return;lmx=e.clientX;lmy=e.clientY;const t=e.target.closest&&e.target.closest('[data-tip]');if(t===tipEl)return;hideTip();if(t){tipX=e.clientX;tipY=t.closest('#hand')?t.getBoundingClientRect().top:e.clientY;showTip(t,t.closest('#hand')?140:260)}});
+document.addEventListener('mousemove',e=>{lmx=e.clientX;lmy=e.clientY;if(TOUCH()||!tipEl)return;tipX=e.clientX;if(!tipEl.closest('#hand'))tipY=e.clientY;if(tip.style.display==='block')placeTip()});
+document.addEventListener('mouseleave',hideTip);
+document.addEventListener('pointerdown',e=>{if(!TOUCH())hideTip()},true);
+document.addEventListener('click',e=>{if(!TOUCH()||!cfg.tips)return;const t=e.target.closest&&e.target.closest('[data-tip]');
+  if(t&&!t.closest('#hand')&&!t.closest('button')&&!t.closest('label')&&!t.closest('.ov')){const r=t.getBoundingClientRect();tipX=r.left+r.width/2;tipY=t===tipEl?tipY:r.top;if(t===tipEl&&tip.style.display==='block'){hideTip();return}tipY=r.top;showTip(t,0);clearTimeout(tipHide);tipHide=setTimeout(hideTip,4500)}else hideTip()},true);
 /* cursor + scroll motion */
 const FX={raf:0,mb:null},RM=false;
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(c)holdKey=c.dataset.s+c.dataset.r});
@@ -530,7 +539,7 @@ function guard(){const co=document.getElementById('coach'),app=document.getEleme
     if(!coachOpen){co.style.left=co.style.top='0px';co.style.right=co.style.bottom='auto';const w=co.offsetWidth,h=co.offsetHeight,f=free(w,h);
       if(f)put(f[0],f[1],0);else{co.style.left='auto';co.style.top='auto';co.style.right='8px';co.style.bottom='8px'}}}
 }
-{const _r=render;render=function(){_r();guard()}}
+{const _r=render;render=function(){_r();guard();if(tipEl&&!document.contains(tipEl)){const n=!TOUCH()&&document.elementFromPoint(lmx,lmy),t=n&&n.closest&&n.closest('[data-tip]');if(t&&cfg.tips){tipEl=t;if(tip.style.display==='block'){tip.innerHTML=t.dataset.tip;placeTip()}else showTip(t,0)}else hideTip()}}}
 let rzT=0;const onRz=()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(screen==='game')render()},120)};
 addEventListener('resize',onRz);addEventListener('orientationchange',onRz);if(window.visualViewport)visualViewport.addEventListener('resize',onRz);
 render();
