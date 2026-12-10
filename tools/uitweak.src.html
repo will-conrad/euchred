@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Euchre'd UI Tweaker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:13px/1.35 system-ui,-apple-system,sans-serif;color:#1b1b1f;background:#e9e6dd;height:100vh;display:grid;grid-template-columns:210px 1fr 320px;overflow:hidden}
+aside{background:#f7f5ef;overflow:auto;padding:12px;border-right:1px solid #d4d0c4}aside.r{border-right:0;border-left:1px solid #d4d0c4}
+h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;margin:14px 0 6px}h3:first-child{margin-top:0}
+button{font:inherit;border:1px solid #1b1b1f;background:#fff;border-radius:99px;padding:4px 11px;cursor:pointer}button:hover{background:#eee}button.on{background:#1b1b1f;color:#fff}button.pri{background:#d9442a;border-color:#d9442a;color:#fff}
+.st{display:block;width:100%;text-align:left;border-radius:6px;border:0;background:none;padding:4px 8px}.st.on{background:#1b1b1f;color:#fff}.st:hover:not(.on){background:#e9e6dd}
+.grp{font-size:10px;color:#999;margin:8px 0 2px;text-transform:uppercase}
+main{display:flex;flex-direction:column;min-width:0}.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#f7f5ef;border-bottom:1px solid #d4d0c4}
+.bar input[type=number]{width:62px}input,select,textarea{font:inherit;border:1px solid #c9c5b8;border-radius:6px;padding:3px 6px;background:#fff;min-width:0}
+.stage{flex:1;overflow:auto;display:grid;place-items:center;padding:20px;background:repeating-conic-gradient(#e2dfd5 0 25%,#e9e6dd 0 50%) 0 0/20px 20px}
+.dev{background:#fff;box-shadow:0 10px 40px -10px #0006;flex:none}iframe{border:0;display:block;background:#f7f5ef}
+.row{display:grid;grid-template-columns:78px 1fr 1fr;gap:5px;align-items:center;margin-bottom:5px}.row label{color:#555;font-size:12px}.row input[type=text],.row input[type=number]{width:100%}
+.row.one{grid-template-columns:78px 1fr}.row input[type=color]{width:100%;height:26px;padding:1px}
+.sel{font:11px/1.4 ui-monospace,Menlo,monospace;background:#1b1b1f;color:#eee;border-radius:8px;padding:8px;word-break:break-all}
+.rule{display:flex;gap:4px;align-items:center;padding:3px 0;border-bottom:1px dotted #ccc;font:11px ui-monospace,Menlo,monospace}.rule span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.rule.cur span{color:#d9442a;font-weight:700}textarea{width:100%;font:11px/1.4 ui-monospace,Menlo,monospace}
+small{color:#888}.hint{color:#888;font-size:12px;margin:6px 0}
+</style></head><body>
+<aside><h3>States</h3><div id="states"></div></aside>
+<main>
+ <div class="bar">
+  <b>Size</b><select id="vp"></select><input id="vw" type="number" min="200" max="3000"> × <input id="vh" type="number" min="200" max="3000">
+  <button id="rot" title="Swap width and height">⟲ rotate</button>
+  <b style="margin-left:8px">Zoom</b><select id="zoom"><option value="fit">fit</option><option value="1">100%</option><option value=".75">75%</option><option value=".5">50%</option></select>
+  <span style="flex:1"></span>
+  <button id="mode" class="on" title="Pick: click to select, drag to move. Play: use the game normally">Pick</button>
+  <button id="reload">Reset state</button>
+ </div>
+ <div class="stage" id="stage"><div class="dev" id="dev"><iframe id="f"></iframe></div></div>
+</main>
+<aside class="r">
+ <h3>Selected</h3><div id="none" class="hint">Click any element in the game (Pick mode). Drag it to move it. Arrow keys nudge (Shift = 10px).</div>
+ <div id="insp" hidden>
+  <div class="sel" id="selTxt"></div>
+  <div class="row one" style="margin-top:6px"><label>Target</label><select id="cands"></select></div>
+  <div class="row one"><label>Scope</label><select id="scope"><option value="all">All sizes</option><option value="max">This width and narrower</option><option value="min">This width and wider</option><option value="exact">This exact size only</option></select></div>
+  <h3>Position &amp; size</h3>
+  <div class="row"><label>Move X/Y</label><input data-p="tx" type="number" step="1" placeholder="0"><input data-p="ty" type="number" step="1" placeholder="0"></div>
+  <div class="row"><label>Scale / Rot°</label><input data-p="scale" type="number" step=".05" placeholder="1"><input data-p="rotate" type="number" step="1" placeholder="0"></div>
+  <div class="row"><label>Width / Height</label><input data-p="width" type="text"><input data-p="height" type="text"></div>
+  <div class="row"><label>Min W / H</label><input data-p="min-width" type="text"><input data-p="min-height" type="text"></div>
+  <div class="row"><label>Padding</label><input data-p="padding" type="text"><input data-p="gap" type="text" placeholder="gap"></div>
+  <div class="row one"><label>Margin</label><input data-p="margin" type="text"></div>
+  <h3>Type &amp; look</h3>
+  <div class="row"><label>Font / Weight</label><input data-p="font-size" type="text"><input data-p="font-weight" type="text"></div>
+  <div class="row"><label>Line / Letter</label><input data-p="line-height" type="text"><input data-p="letter-spacing" type="text"></div>
+  <div class="row"><label>Text colour</label><input data-p="color" type="color"><button data-clear="color">clear</button></div>
+  <div class="row"><label>Background</label><input data-p="background-color" type="color"><button data-clear="background-color">clear</button></div>
+  <div class="row"><label>Border</label><input data-p="border" type="text"><input data-p="border-radius" type="text" placeholder="radius"></div>
+  <div class="row"><label>Opacity / z</label><input data-p="opacity" type="number" step=".05" min="0" max="1"><input data-p="z-index" type="number" step="1"></div>
+  <div class="row one"><label>Shadow</label><input data-p="box-shadow" type="text"></div>
+  <div class="row one"><label>Visibility</label><select data-p="display"><option value="">as is</option><option value="none">hidden</option></select></div>
+  <h3>Raw CSS</h3><textarea id="raw" rows="3" placeholder="prop: value; (no !important needed)"></textarea>
+  <div style="margin-top:8px;display:flex;gap:6px"><button id="resetEl">Reset element</button><button id="parentSel">Select parent</button></div>
+ </div>
+ <h3>All edits <small id="cnt"></small></h3><div id="rules"></div>
+ <h3>Export</h3>
+ <div style="display:flex;gap:6px;margin-bottom:6px"><button id="copy" class="pri">Copy CSS</button><button id="clearAll">Clear all</button></div>
+ <textarea id="out" rows="9" readonly></textarea>
+ <div class="hint">Paste the CSS to Claude (or into the &lt;style&gt; in <code>web/app.html</code>) to bake it in. Edits are saved in this browser. They use <code>@layer</code> so they beat the game's own rules.</div>
+</aside>
+<script>
+const GAME=__GAME__, STATES=__STATES__, KEY='uitweak.v1';
+const VPS=[['iPhone SE 320×568',320,568],['iPhone mini 360×780',360,780],['iPhone 375×667',375,667],['iPhone 390×844',390,844],['iPhone Pro Max 430×932',430,932],['Android 412×915',412,915],['Phone landscape 667×375',667,375],['Phone landscape 844×390',844,390],['iPad 768×1024',768,1024],['iPad landscape 1024×768',1024,768],['Laptop 1280×720',1280,720],['Desktop 1440×900',1440,900],['Custom',0,0]];
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const f=$('#f'),dev=$('#dev'),stage=$('#stage');
+let S=Object.assign({state:'bid1_mine',w:375,h:667,rules:[],mode:'pick'},JSON.parse(localStorage.getItem(KEY)||'{}'));
+let curEl=null,idx=-1;
+const save=()=>localStorage.setItem(KEY,JSON.stringify({state:S.state,w:S.w,h:S.h,rules:S.rules,mode:S.mode}));
+{const g={};for(const k of Object.keys(STATES)){const a=k.split('_')[0];(g[a]=g[a]||[]).push(k)}
+ const order=['menu','howto','guest','host','bid1','bid2','discard','farmer','play','scores','round','game','toast','disconnect','tips'];
+ const names=Object.keys(g).sort((a,b)=>(order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)));
+ $('#states').innerHTML=names.map(n=>'<div class="grp">'+n+'</div>'+g[n].map(k=>'<button class="st" data-s="'+k+'">'+k.replace(/_/g,' ')+'</button>').join('')).join('');
+ $('#states').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.state=b.dataset.s;save();load()}}}
+$('#vp').innerHTML=VPS.map((v,i)=>'<option value="'+i+'">'+v[0]+'</option>').join('');
+$('#vp').onchange=()=>{const v=VPS[$('#vp').value];if(v[1]){S.w=v[1];S.h=v[2]}syncSize();save()};
+$('#vw').onchange=$('#vh').onchange=()=>{S.w=+$('#vw').value||375;S.h=+$('#vh').value||667;syncSize();save()};
+$('#rot').onclick=()=>{const t=S.w;S.w=S.h;S.h=t;syncSize();save()};
+$('#zoom').onchange=syncSize;addEventListener('resize',syncSize);
+function syncSize(){$('#vw').value=S.w;$('#vh').value=S.h;const i=VPS.findIndex(v=>v[1]===S.w&&v[2]===S.h);$('#vp').value=i<0?VPS.length-1:i;
+ f.style.width=S.w+'px';f.style.height=S.h+'px';let z=$('#zoom').value;const aw=stage.clientWidth-40,ah=stage.clientHeight-40;z=z==='fit'?Math.min(1,aw/S.w,ah/S.h):+z;
+ dev.style.width=S.w*z+'px';dev.style.height=S.h*z+'px';f.style.transform='scale('+z+')';f.style.transformOrigin='0 0';dev.style.overflow='hidden';dev.dataset.z=z}
+function load(){$$('.st').forEach(b=>b.classList.toggle('on',b.dataset.s===S.state));curEl=null;idx=-1;showInsp();
+ const js=STATES[S.state];
+ f.srcdoc=GAME.replace('</body>','<style id="tw-style"></style><div id="tw-box" style="position:fixed;pointer-events:none;z-index:99999;border:2px solid #d9442a;background:#d9442a22;display:none"></div><div id="tw-sel" style="position:fixed;pointer-events:none;z-index:99999;border:2px dashed #2a6fd9;background:#2a6fd91a;display:none"></div><script>setTimeout(()=>{try{'+js+'}catch(e){document.title="ERR "+e.message}},300)<\/script></body>');syncSize()}
+f.onload=()=>{setTimeout(()=>{attach();apply()},500)};
+function media(r){if(!r.scope||r.scope==='all')return'';if(r.scope==='max')return'(max-width:'+r.w+'px)';if(r.scope==='min')return'(min-width:'+r.w+'px)';return'(width:'+r.w+'px) and (height:'+r.h+'px)'}
+function declStr(r){const p=r.p||{},o=[];
+ if(p.tx!==undefined||p.ty!==undefined)o.push('translate:'+(p.tx||0)+'px '+(p.ty||0)+'px');
+ for(const k in p){if(k==='tx'||k==='ty'||p[k]===''||p[k]===undefined)continue;let v=p[k];if(k==='rotate')v+='deg';o.push(k+':'+v)}
+ if(r.raw)r.raw.split(';').map(s=>s.trim()).filter(Boolean).forEach(s=>o.push(s));
+ return o.map(s=>s.replace(/\s*!important$/,'')+' !important').join(';')}
+function css(){let out='@layer tweak{\n';
+ for(const r of S.rules){if(r.off)continue;const d=declStr(r);if(!d)continue;const b=r.sel+'{'+d+'}',m=media(r);out+=m?'  @media '+m+'{'+b+'}\n':'  '+b+'\n'}
+ return out+'}'}
+function apply(){try{const st=f.contentDocument.getElementById('tw-style');if(st)st.textContent=css()}catch(e){}
+ $('#out').value=css();$('#cnt').textContent='('+S.rules.length+')';
+ $('#rules').innerHTML=S.rules.map((r,i)=>'<div class="rule '+(i===idx?'cur':'')+'"><input type="checkbox" data-t="'+i+'" '+(r.off?'':'checked')+'><span data-i="'+i+'" title="'+r.sel.replace(/"/g,'&quot;')+'">'+r.sel.replace(/</g,'&lt;')+(r.scope&&r.scope!=='all'?' @'+r.scope+r.w:'')+'</span><button data-x="'+i+'">×</button></div>').join('')||'<small>None yet.</small>';save()}
+$('#rules').onclick=e=>{const t=e.target;if(t.dataset.x!==undefined){S.rules.splice(+t.dataset.x,1);idx=-1;apply();showInsp()}else if(t.dataset.i!==undefined){idx=+t.dataset.i;const r=S.rules[idx];try{const el=f.contentDocument.querySelector(r.sel);if(el){curEl=el;mark()}}catch(x){}showInsp();apply()}};
+$('#rules').onchange=e=>{const t=e.target;if(t.dataset.t!==undefined){S.rules[+t.dataset.t].off=!t.checked;apply()}};
+const IGN=new Set(['new','win','sw','legal','held','deal','open','mini','on','hover','dim','flip','in','out']);
+function cls(el){return[...el.classList].filter(c=>!IGN.has(c))}
+function one(el){if(el.id)return'#'+el.id;let s=el.tagName.toLowerCase();const c=cls(el);if(c.length)s+='.'+c.join('.');const dv=el.dataset&&el.dataset.v;if(dv!==undefined)s+='[data-v="'+dv+'"]';return s}
+function cands(el){const out=[],seen=new Set(),D=f.contentDocument,add=s=>{if(seen.has(s))return;seen.add(s);try{const n=D.querySelectorAll(s).length;if(n)out.push([s,n])}catch(e){}};
+ add(one(el));const c=cls(el);if(c[0])add('.'+c[0]);
+ let p=el.parentElement;for(let n=0;p&&p.id!=='app'&&p!==D.body&&n<3;n++,p=p.parentElement){add(one(p)+' > '+one(el));add(one(p)+' '+one(el))}
+ const path=[];let e2=el;while(e2&&e2.id!=='app'&&e2!==D.body){const sib=[...e2.parentElement.children].indexOf(e2)+1;path.unshift(one(e2)+':nth-child('+sib+')');e2=e2.parentElement}add('#app '+path.join(' > '));return out.map((c,i)=>[c,i]).sort((a,b)=>((a[0][1]===1?0:1)-(b[0][1]===1?0:1))||a[1]-b[1]).map(x=>x[0])}
+function ruleIdx(sel,create){const sc=$('#scope').value;let r=S.rules.findIndex(x=>x.sel===sel&&(x.scope||'all')===sc&&(sc==='all'||(x.w===S.w&&(sc!=='exact'||x.h===S.h))));
+ if(r<0&&create){S.rules.push({sel:sel,scope:sc,w:S.w,h:S.h,p:{},raw:''});r=S.rules.length-1}return r}
+function showInsp(){const has=!!curEl;$('#insp').hidden=!has;$('#none').hidden=has;if(!has)return;
+ const cs=cands(curEl);$('#cands').innerHTML=cs.map(c=>'<option value="'+c[0].replace(/"/g,'&quot;')+'">'+c[0].replace(/</g,'&lt;')+'  ('+c[1]+')</option>').join('');
+ if(idx>=0&&S.rules[idx]){const r=S.rules[idx];if(![...$('#cands').options].some(o=>o.value===r.sel)){const o=document.createElement('option');o.value=o.textContent=r.sel;$('#cands').insertBefore(o,$('#cands').firstChild)}$('#cands').value=r.sel;$('#scope').value=r.scope||'all'}
+ loadFields()}
+const curSel=()=>$('#cands').value;
+function rgb2hex(c){const m=(c||'').match(/[\d.]+/g);if(!m||m.length<3||(m[3]!==undefined&&+m[3]===0))return'#ffffff';return'#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('')}
+function loadFields(){const sel=curSel();$('#selTxt').textContent=sel;const ri=ruleIdx(sel,false),r=ri>=0?S.rules[ri]:null;idx=ri;
+ const cs=f.contentWindow.getComputedStyle(curEl);
+ $$('[data-p]').forEach(i=>{const p=i.dataset.p,v=r&&r.p?r.p[p]:undefined;
+  if(i.type==='color')i.value=v||rgb2hex(cs.getPropertyValue(p));
+  else if(i.tagName==='SELECT')i.value=v||'';
+  else{i.value=v===undefined?'':v;i.placeholder=(p==='tx'||p==='ty'||p==='rotate')?'0':p==='scale'?'1':(cs.getPropertyValue(p)||'')}});
+ $('#raw').value=r?r.raw||'':'';apply()}
+$('#cands').onchange=()=>{try{const el=f.contentDocument.querySelector(curSel());if(el)curEl=el}catch(e){}idx=-1;loadFields();mark()};
+$('#scope').onchange=()=>{idx=-1;loadFields()};
+function setP(p,v){const ri=ruleIdx(curSel(),true);idx=ri;const r=S.rules[ri];if(v===''||v==null)delete r.p[p];else r.p[p]=v;
+ if(!Object.keys(r.p).length&&!r.raw){S.rules.splice(ri,1);idx=-1}apply()}
+$('#insp').addEventListener('input',e=>{const i=e.target;if(i.dataset.p)setP(i.dataset.p,i.value);else if(i.id==='raw'){const ri=ruleIdx(curSel(),true);idx=ri;S.rules[ri].raw=i.value;apply()}});
+$('#insp').addEventListener('click',e=>{const c=e.target.dataset.clear;if(c){setP(c,'');loadFields()}});
+$('#resetEl').onclick=()=>{const ri=ruleIdx(curSel(),false);if(ri>=0)S.rules.splice(ri,1);idx=-1;loadFields()};
+$('#parentSel').onclick=()=>{const p=curEl.parentElement;if(p&&p.id!=='app'&&p!==f.contentDocument.body){curEl=p;idx=-1;showInsp();mark()}};
+$('#clearAll').onclick=()=>{if(confirm('Remove all edits?')){S.rules=[];idx=-1;apply();showInsp()}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(css())}catch(e){$('#out').select();document.execCommand('copy')}$('#copy').textContent='Copied';setTimeout(()=>$('#copy').textContent='Copy CSS',1200)};
+function modeUI(){$('#mode').classList.toggle('on',S.mode==='pick');$('#mode').textContent=S.mode==='pick'?'Pick':'Play'}
+$('#mode').onclick=()=>{S.mode=S.mode==='pick'?'play':'pick';modeUI();save();if(S.mode==='play')hideBoxes()};
+$('#reload').onclick=load;
+function box(id,el){const b=f.contentDocument&&f.contentDocument.getElementById(id);if(!b)return;if(!el){b.style.display='none';return}const r=el.getBoundingClientRect();Object.assign(b.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})}
+function hideBoxes(){box('tw-box',null);box('tw-sel',null)}
+function mark(){box('tw-sel',curEl)}
+function nudge(m){if(!curEl)return;const ri=ruleIdx(curSel(),true);idx=ri;const r=S.rules[ri];r.p.tx=(+r.p.tx||0)+m[0];r.p.ty=(+r.p.ty||0)+m[1];apply();loadFields();mark()}
+const ARR=s=>({ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]});
+function attach(){const d=f.contentDocument;if(!d||d.__tw)return;d.__tw=1;let drag=null;
+ const target=e=>{const t=e.target;return t&&t.id!=='tw-box'&&t.id!=='tw-sel'&&t!==d.body&&t!==d.documentElement&&t.id!=='app'?t:null};
+ d.addEventListener('mouseover',e=>{if(S.mode==='pick')box('tw-box',target(e))},true);
+ d.addEventListener('click',e=>{if(S.mode!=='pick')return;e.preventDefault();e.stopPropagation()},true);
+ d.addEventListener('mousedown',e=>{if(S.mode!=='pick')return;const t=target(e);if(!t)return;e.preventDefault();e.stopPropagation();
+  curEl=t;idx=-1;showInsp();mark();const ri=ruleIdx(curSel(),false),r=ri>=0?S.rules[ri]:null;
+  drag={x:e.clientX,y:e.clientY,tx:(r&&r.p&&+r.p.tx)||0,ty:(r&&r.p&&+r.p.ty)||0,moved:false}},true);
+ d.addEventListener('mousemove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.abs(dx)+Math.abs(dy)<4)return;drag.moved=true;
+  const ri=ruleIdx(curSel(),true);idx=ri;const r=S.rules[ri];r.p.tx=Math.round(drag.tx+dx);r.p.ty=Math.round(drag.ty+dy);apply();loadFields();mark()},true);
+ d.addEventListener('mouseup',()=>{drag=null},true);
+ d.addEventListener('keydown',e=>{if(S.mode!=='pick'||!curEl)return;const m=ARR(e.shiftKey?10:1)[e.key];if(m){e.preventDefault();nudge(m)}},true)}
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const m=ARR(e.shiftKey?10:1)[e.key];if(m&&curEl){e.preventDefault();nudge(m)}});
+setInterval(()=>{try{if(curEl&&!curEl.isConnected){const n=f.contentDocument.querySelector(curSel());if(n)curEl=n}if(curEl)mark()}catch(e){}},400);
+modeUI();syncSize();load();
+</script></body></html>
