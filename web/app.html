@@ -128,7 +128,7 @@ select{border:0;border-bottom:1.5px solid var(--ink);background:transparent;padd
 #tip{position:fixed;display:none;z-index:50;max-width:260px;background:var(--ink);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.4;pointer-events:none}
 .shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media (max-width:640px){.card{width:64px;height:90px;font-size:19px}.card i{top:27px;font-size:12px}.card span{font-size:34px}#hand .card{margin:0 -16px}.seat{width:100px}.orb{display:none}#coach{left:16px;right:16px;max-width:none;bottom:60px}#msg{bottom:150px}#ctl{bottom:190px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style></head><body><div id="app"></div><div id="tip"></div>
 <script>/*PEERJS*/</script>
 <script>
@@ -367,7 +367,7 @@ const tip=$('#tip');
 document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');const txt=t&&t.dataset.tip;if(txt&&cfg.tips){tip.innerHTML=txt;tip.style.display='block'}else tip.style.display='none'});
 document.addEventListener('mousemove',e=>{tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY-tip.offsetHeight-14<0?e.clientY+18:e.clientY-tip.offsetHeight-14)+'px'});
 /* cursor + scroll motion */
-const FX={raf:0,mb:null},RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FX={raf:0,mb:null},RM=false;
 document.addEventListener('pointermove',e=>{if(RM)return;const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1;
   if(!FX.raf)FX.raf=requestAnimationFrame(()=>{FX.raf=0;const r=document.documentElement.style;r.setProperty('--mx',x.toFixed(3));r.setProperty('--my',y.toFixed(3))});
   const b=e.target.closest&&e.target.closest('button');
