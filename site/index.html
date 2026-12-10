@@ -177,7 +177,7 @@ button.big,.menu input.nameIn,.row2 input{height:48px;font-size:16px;padding:0 2
 #tip{position:fixed;display:none;z-index:50;max-width:260px;background:var(--ink);color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.4;pointer-events:none}
 .shake{animation:shake .45s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media (max-width:1300px) and (min-width:641px){#coach{max-width:min(300px,calc(50vw - 300px));min-width:170px;padding:12px 14px;font-size:12.5px}}
-@media (max-width:640px){.card{width:64px;height:90px;font-size:19px}.card i{top:27px;font-size:12px}.card span{font-size:34px}#hand .card{margin:0 -16px}.seat{width:100px}.orb{display:none}#coach{left:16px;right:16px;max-width:none;bottom:60px}#msg{bottom:150px}#ctl{bottom:190px}#coach{display:none}#score{transform:scale(.72);transform-origin:0 0;left:8px;top:8px}#info{font-size:11px;right:8px;top:8px}.menubtn{top:10px!important;bottom:auto!important;left:140px!important;padding:6px 10px;font-size:11px}.menubtn+.menubtn{left:204px!important}.nm span:not(.dtag){display:none}.pile{left:calc(50% + 28px)}.nm{font-size:12px}}
+@media (max-width:640px){.card{width:78px;height:109px;font-size:23px}.card b{left:7px;top:6px}.card i{top:32px;font-size:14px;left:8px}.card span{font-size:40px}#hand{bottom:28px}#hand .card{margin:0 -14px}#hand.h6 .card{margin:0 -22px}#ctl{left:122px;right:6px;transform:none;gap:6px}#ctl button{padding:9px 13px;font-size:13.5px}.seat[data-v="0"] .nm{flex-wrap:wrap;justify-content:center;max-width:116px;gap:3px}.seat{width:100px}.orb{display:none}#coach{left:16px;right:16px;max-width:none;bottom:60px}#msg{bottom:160px;max-width:92vw;white-space:normal;text-align:center}#ctl{bottom:200px}#coach{display:none}#score{transform:scale(.72);transform-origin:0 0;left:8px;top:8px}#info{font-size:11px;right:8px;top:8px}.menubtn{top:10px!important;bottom:auto!important;left:140px!important;padding:6px 10px;font-size:11px}.menubtn+.menubtn{left:204px!important}.nm span:not(.dtag){display:none}.pile{left:calc(50% + 28px)}.nm{font-size:12px}}
 
 .nm{white-space:nowrap}
 </style></head><body><div id="app"></div><div id="tip"></div>
@@ -565,7 +565,7 @@ let cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('euchreCfg')||'{}')
 let st=null,disp=null,pending=null,busy=false,bub={},toastMsg='',hint=null,hintFor=null,aloneFlag=false,screen='menu',over=false;
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/"/g,'&quot;');
 const AW=()=>document.getElementById('app').clientWidth,AH=()=>document.getElementById('app').clientHeight;
-const seatP=s=>(AW()<640?[[16,67],[16,45],[50,25],[84,45]]:[[11,84],[8,44],[50,12],[92,44]])[v(s)];
+const seatP=s=>(AW()<640?[[17,66],[16,45],[50,25],[84,45]]:[[11,84],[8,44],[50,12],[92,44]])[v(s)];
 let pileSeat={},holdKey=null,orderFly=null,trumpKey=null,flipKey=null,winSeat=-1,seenTrick=new Set(),dealKey=null,dealT=0,shakeKey=null,soundKey=null,turnFor=null;
 const lvl=s=>s%2===0?cfg.partner:cfg.opp;
 const cname=c=>c.r+SYM[c.s];
